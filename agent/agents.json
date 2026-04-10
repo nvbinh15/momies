@@ -1,0 +1,8 @@
+{
+    "agents": [
+        {
+            "config": "agent_configs/Momos-Platform-Onboarder.json",
+            "id": "agent_3201knv8teshewermb3n29efkba9"
+        }
+    ]
+}

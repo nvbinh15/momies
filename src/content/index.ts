@@ -13,6 +13,7 @@ import { showTooltipAnimated, hideTooltip } from './tooltip'
 import { getPageContext, findElementById } from './dom-inspector'
 import { navigateWithCursor } from './navigate-with-cursor'
 import { openInlineChat, closeInlineChat } from './inline-chat'
+import { initFlappyGame } from './flappy-game'
 
 // Initialize overlay on load
 getOverlayRoot()
@@ -33,6 +34,24 @@ document.addEventListener('mousemove', (e) => {
   // Offset: mascot center appears to the upper-right of the OS cursor
   updateFollowTarget(e.clientX + 14, e.clientY - 28)
 })
+
+// Space on analytics pages → Flappy Momos easter egg
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (
+      e.code === 'Space' &&
+      window.location.pathname.includes('/analytics') &&
+      document.activeElement?.tagName !== 'INPUT' &&
+      document.activeElement?.tagName !== 'TEXTAREA' &&
+      document.activeElement?.tagName !== 'SELECT'
+    ) {
+      e.preventDefault()
+      initFlappyGame()
+    }
+  },
+  true // capture phase — intercept before page scroll handling
+)
 
 // Tour execution state
 let tourAborted = false

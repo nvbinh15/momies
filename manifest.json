@@ -20,7 +20,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://dev-web.momos.io/*", "https://*.momos.io/*"],
+      "matches": ["https://dev-web.momos.io/*", "https://*.momos.io/*", "http://localhost:3200/*"],
       "js": ["src/content/index.ts"],
       "run_at": "document_idle"
     }

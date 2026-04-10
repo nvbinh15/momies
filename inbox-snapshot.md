@@ -1,0 +1,43 @@
+- generic [ref=e4]:
+  - complementary [ref=e6]:
+    - generic [ref=e7]:
+      - link [ref=e9] [cursor=pointer]:
+        - /url: /home?referrer=SIDEBAR
+        - img [ref=e11]
+      - generic "Notifications" [ref=e17]:
+        - generic [ref=e19] [cursor=pointer]
+      - generic [ref=e24]:
+        - generic "Inbox" [ref=e27]
+        - generic "Analytics" [ref=e38]
+        - generic "Tools" [ref=e45]
+        - generic "AI Hub" [ref=e52]
+      - generic [ref=e58]:
+        - generic "Campaigns" [ref=e61]
+        - generic "Customers" [ref=e70]
+        - generic "Analytics" [ref=e78]
+        - generic "Asset Library" [ref=e85]
+        - generic "Social Media" [ref=e94]
+      - generic [ref=e102]:
+        - generic "Overview" [ref=e105]
+        - generic "Listing Status" [ref=e114]
+    - generic [ref=e120]:
+      - generic "Home" [ref=e122]:
+        - link [ref=e123] [cursor=pointer]:
+          - /url: /home
+      - generic "Settings" [ref=e129]:
+        - link [ref=e130] [cursor=pointer]:
+          - /url: /account/settings
+  - main [ref=e136]:
+    - generic [ref=e138]:
+      - generic [ref=e140]:
+        - paragraph [ref=e141]: Care/
+        - paragraph [ref=e142]: Inbox
+      - generic [ref=e144]:
+        - img [ref=e147] [cursor=pointer]
+        - generic [ref=e152]
+        - generic [ref=e160] [cursor=pointer]
+        - generic [ref=e164] [cursor=pointer]
+    - iframe [ref=e170]:
+      - generic [ref=f13e16]:
+        - generic [ref=f13e17]
+        - generic [ref=f13e63]

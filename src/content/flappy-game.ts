@@ -1,4 +1,5 @@
 import { getOverlayRoot } from './overlay'
+import { startFlappyMusic, stopMusic } from './music'
 
 // ─── Characters ───────────────────────────────────────────────────────────────
 
@@ -31,9 +32,9 @@ const CHART_CANVAS_ID =
   'review-breakdown--average-reviews-rating-over-time-canvas'
 
 const GRAVITY = 0.13
-const FLAP_VELOCITY = -3.0
-const BASE_PIPE_SPEED = 1.1   // px/frame at score 0
-const MAX_PIPE_SPEED  = 2.2   // px/frame at score PIPE_COUNT-1
+const FLAP_VELOCITY = -3.3   // 10% higher jump
+const BASE_PIPE_SPEED = 1.86  // px/frame at score 0  (69% faster than original)
+const MAX_PIPE_SPEED  = 3.72  // px/frame at score PIPE_COUNT-1 (69% faster than original)
 const INIT_GAP_SIZE   = 130   // gap height at pipe 0
 const MIN_GAP_SIZE    = 76    // gap height at pipe PIPE_COUNT-1
 const PIPE_COUNT      = 20
@@ -161,6 +162,7 @@ export function initFlappyGame(): void {
   document.addEventListener('keydown', keydownHandler, true)
 
   raf = requestAnimationFrame(gameLoop)
+  startFlappyMusic()
 
   requestAnimationFrame(() => {
     if (gameCanvas) gameCanvas.style.opacity = '1'
@@ -168,6 +170,7 @@ export function initFlappyGame(): void {
 }
 
 export function destroyFlappyGame(): void {
+  stopMusic()
   if (raf !== null) {
     cancelAnimationFrame(raf)
     raf = null
@@ -316,11 +319,12 @@ function update(dt: number): void {
   }
 
   if (score === PIPE_COUNT) {
+    stopMusic()
     state = 'win'
     return
   }
 
-  if (checkCollision()) state = 'dead'
+  if (checkCollision()) { stopMusic(); state = 'dead' }
 }
 
 // ─── Collision ────────────────────────────────────────────────────────────────

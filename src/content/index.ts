@@ -14,6 +14,7 @@ import { getPageContext, findElementById } from './dom-inspector'
 import { navigateWithCursor } from './navigate-with-cursor'
 import { openInlineChat, closeInlineChat } from './inline-chat'
 import { initFlappyGame } from './flappy-game'
+import { initRunnerGame } from './runner-game'
 
 // Initialize overlay on load
 getOverlayRoot()
@@ -35,7 +36,7 @@ document.addEventListener('mousemove', (e) => {
   updateFollowTarget(e.clientX + 14, e.clientY - 28)
 })
 
-// Space on analytics pages → Flappy Momos easter egg
+// Space on analytics pages → Flappy Momos
 document.addEventListener(
   'keydown',
   (e) => {
@@ -51,6 +52,30 @@ document.addEventListener(
     }
   },
   true // capture phase — intercept before page scroll handling
+)
+
+// Double-M on home dashboard → Review Apocalypse easter egg
+let lastMTime = 0
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (
+      e.code === 'KeyM' &&
+      window.location.pathname.includes('/home') &&
+      document.activeElement?.tagName !== 'INPUT' &&
+      document.activeElement?.tagName !== 'TEXTAREA' &&
+      document.activeElement?.tagName !== 'SELECT'
+    ) {
+      const now = Date.now()
+      if (now - lastMTime < 500) {
+        lastMTime = 0
+        initRunnerGame()
+      } else {
+        lastMTime = now
+      }
+    }
+  },
+  true
 )
 
 // Tour execution state

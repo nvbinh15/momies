@@ -3,20 +3,13 @@
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
 
 // Handle keyboard shortcuts
-chrome.commands.onCommand.addListener(async (command) => {
-  const tabs = await chrome.tabs.query({ active: true, currentWindow: true })
-  const tabId = tabs[0]?.id
-  if (!tabId) return
-
-  if (command === 'start-voice') {
-    // Open the side panel — voice auto-starts when the panel mounts
-    await chrome.sidePanel.open({ tabId })
-  }
+console.log('[Momies] Service worker loaded, registering command listener')
+chrome.commands.onCommand.addListener((command, tab) => {
+  console.log('[Momies] Command received:', command, 'tab:', tab?.id)
+  if (!tab?.id) return
 
   if (command === 'inline-chat') {
-    // Tell the content script to open the inline chat at the cursor
-    chrome.tabs.sendMessage(tabId, { type: 'SHORTCUT_CHAT' }, () => {
-      // Ignore errors (e.g. non-Momos tabs)
+    chrome.tabs.sendMessage(tab.id, { type: 'SHORTCUT_CHAT' }, () => {
       void chrome.runtime.lastError
     })
   }

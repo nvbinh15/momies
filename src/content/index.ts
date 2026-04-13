@@ -24,6 +24,7 @@ console.log('[Momies] Content script loaded')
 // Track raw mouse position for inline chat placement
 let lastMouseX = window.innerWidth / 2
 let lastMouseY = window.innerHeight / 2
+const isMac = navigator.platform.toUpperCase().includes('MAC')
 
 // Start the mascot — it follows the mouse from the moment the page loads
 startFollowingMouse()
@@ -40,12 +41,27 @@ document.addEventListener('mousemove', (e) => {
 document.addEventListener(
   'keydown',
   (e) => {
+    if (e.repeat || isEditableTarget(e.target)) return
+
+    const isVoiceShortcut = isMac
+      ? e.metaKey && e.shiftKey && e.code === 'KeyU'
+      : e.altKey && e.code === 'KeyM'
+
+    if (!isVoiceShortcut) return
+
+    e.preventDefault()
+    openInlineChat(lastMouseX, lastMouseY, 'voice')
+  },
+  true
+)
+
+document.addEventListener(
+  'keydown',
+  (e) => {
     if (
       e.code === 'Space' &&
       window.location.pathname.includes('/analytics') &&
-      document.activeElement?.tagName !== 'INPUT' &&
-      document.activeElement?.tagName !== 'TEXTAREA' &&
-      document.activeElement?.tagName !== 'SELECT'
+      !isEditableTarget(e.target)
     ) {
       e.preventDefault()
       initFlappyGame()
@@ -62,9 +78,7 @@ document.addEventListener(
     if (
       e.code === 'KeyM' &&
       window.location.pathname.includes('/home') &&
-      document.activeElement?.tagName !== 'INPUT' &&
-      document.activeElement?.tagName !== 'TEXTAREA' &&
-      document.activeElement?.tagName !== 'SELECT'
+      !isEditableTarget(e.target)
     ) {
       const now = Date.now()
       if (now - lastMTime < 500) {
@@ -178,6 +192,18 @@ async function handleMessage(message: ContentMessage): Promise<unknown> {
     default:
       return { error: 'Unknown message type' }
   }
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  const element = target as HTMLElement | null
+  if (!element) return false
+
+  return (
+    element.tagName === 'INPUT' ||
+    element.tagName === 'TEXTAREA' ||
+    element.tagName === 'SELECT' ||
+    element.isContentEditable
+  )
 }
 
 /**

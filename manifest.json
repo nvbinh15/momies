@@ -26,17 +26,10 @@
     }
   ],
   "commands": {
-    "start-voice": {
-      "suggested_key": {
-        "default": "Alt+M",
-        "mac": "Alt+M"
-      },
-      "description": "Open Momies voice chat"
-    },
     "inline-chat": {
       "suggested_key": {
         "default": "Alt+K",
-        "mac": "Alt+K"
+        "mac": "Command+Shift+K"
       },
       "description": "Open quick chat at cursor"
     }

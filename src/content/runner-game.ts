@@ -96,8 +96,13 @@ const GROUND_OBS_W     = 36
 const GROUND_OBS_H     = 48
 const GROUND_OBS_SPEED_BASE = 3.5
 const GROUND_OBS_SPEED_MAX  = 7.0
-const SPIKE_COL  = '#e74c3c'
-const SPIKE_DARK = '#c0392b'
+const CAN_BODY      = '#aaa'
+const CAN_DARK      = '#666'
+const CAN_RIM       = '#555'
+const CAN_HIGHLIGHT = '#ccc'
+const FLAME_ORANGE  = '#ff6600'
+const FLAME_YELLOW  = '#ffcc00'
+const FLAME_RED     = '#cc2200'
 
 // Effects
 const IMPACT_LIFETIME     = 60
@@ -552,28 +557,121 @@ function drawGroundObstacles(): void {
     const review = BAD_REVIEWS[g.reviewIdx]
 
     rCtx.save()
-    // Spike shadow
-    rCtx.shadowColor = 'rgba(0,0,0,0.25)'
-    rCtx.shadowBlur = 6
-    rCtx.shadowOffsetY = 3
 
-    // Spike triangle
-    rCtx.fillStyle = SPIKE_COL
+    // ── Trash can dimensions ──
+    const canTop = gy - GROUND_OBS_H + 18  // leave room for flames above
+    const canBot = gy - GROUND_H_PX
+    const canH = canBot - canTop
+    const canTopW = 26
+    const canBotW = 20
+
+    // Ground shadow beneath can
+    rCtx.fillStyle = 'rgba(0,0,0,0.18)'
     rCtx.beginPath()
-    rCtx.moveTo(cx, gy - GROUND_OBS_H)
-    rCtx.lineTo(g.x + 2, gy - GROUND_H_PX)
-    rCtx.lineTo(g.x + GROUND_OBS_W - 2, gy - GROUND_H_PX)
+    rCtx.ellipse(cx, canBot + 2, 14, 3, 0, 0, Math.PI * 2)
+    rCtx.fill()
+
+    // ── Trash can body (trapezoid with metallic gradient) ──
+    const bodyGrad = rCtx.createLinearGradient(cx - canTopW / 2, 0, cx + canTopW / 2, 0)
+    bodyGrad.addColorStop(0, CAN_DARK)
+    bodyGrad.addColorStop(0.3, CAN_HIGHLIGHT)
+    bodyGrad.addColorStop(0.5, CAN_BODY)
+    bodyGrad.addColorStop(0.7, CAN_HIGHLIGHT)
+    bodyGrad.addColorStop(1, CAN_DARK)
+    rCtx.fillStyle = bodyGrad
+    rCtx.beginPath()
+    rCtx.moveTo(cx - canTopW / 2, canTop)
+    rCtx.lineTo(cx + canTopW / 2, canTop)
+    rCtx.lineTo(cx + canBotW / 2, canBot)
+    rCtx.lineTo(cx - canBotW / 2, canBot)
+    rCtx.closePath()
+    rCtx.fill()
+    rCtx.strokeStyle = CAN_RIM
+    rCtx.lineWidth = 1.2
+    rCtx.stroke()
+
+    // Horizontal ridges on can body
+    rCtx.strokeStyle = 'rgba(0,0,0,0.15)'
+    rCtx.lineWidth = 1
+    for (let r = 1; r <= 2; r++) {
+      const ry = canTop + (canH * r) / 3
+      const t = r / 3
+      const halfW = (canTopW / 2) * (1 - t) + (canBotW / 2) * t
+      rCtx.beginPath()
+      rCtx.moveTo(cx - halfW + 2, ry)
+      rCtx.lineTo(cx + halfW - 2, ry)
+      rCtx.stroke()
+    }
+
+    // Lid rim (overhangs the body slightly)
+    rCtx.fillStyle = CAN_RIM
+    rCtx.fillRect(cx - canTopW / 2 - 2, canTop - 4, canTopW + 4, 4)
+    rCtx.strokeStyle = CAN_DARK
+    rCtx.lineWidth = 0.8
+    rCtx.strokeRect(cx - canTopW / 2 - 2, canTop - 4, canTopW + 4, 4)
+
+    // Lid handle (small arc on top)
+    rCtx.strokeStyle = CAN_DARK
+    rCtx.lineWidth = 1.5
+    rCtx.beginPath()
+    rCtx.arc(cx, canTop - 4, 4, Math.PI, 0)
+    rCtx.stroke()
+
+    // ── Flames above the can ──
+    const flameBase = canTop - 4
+    const flameTime = Date.now() / 120  // animate flicker
+
+    // Outer flame glow
+    rCtx.shadowColor = FLAME_ORANGE
+    rCtx.shadowBlur = 10
+
+    // Left flame
+    const lFlameH = 14 + Math.sin(flameTime * 1.3) * 3
+    rCtx.fillStyle = FLAME_RED
+    rCtx.globalAlpha = 0.7
+    rCtx.beginPath()
+    rCtx.moveTo(cx - 9, flameBase)
+    rCtx.quadraticCurveTo(cx - 12, flameBase - lFlameH * 0.6, cx - 7, flameBase - lFlameH)
+    rCtx.quadraticCurveTo(cx - 4, flameBase - lFlameH * 0.5, cx - 3, flameBase)
     rCtx.closePath()
     rCtx.fill()
 
+    // Right flame
+    const rFlameH = 13 + Math.sin(flameTime * 1.7 + 2) * 3
+    rCtx.fillStyle = FLAME_RED
+    rCtx.beginPath()
+    rCtx.moveTo(cx + 3, flameBase)
+    rCtx.quadraticCurveTo(cx + 4, flameBase - rFlameH * 0.5, cx + 7, flameBase - rFlameH)
+    rCtx.quadraticCurveTo(cx + 12, flameBase - rFlameH * 0.6, cx + 9, flameBase)
+    rCtx.closePath()
+    rCtx.fill()
+
+    // Center flame (tallest, orange)
+    const cFlameH = 20 + Math.sin(flameTime) * 4
+    rCtx.fillStyle = FLAME_ORANGE
+    rCtx.globalAlpha = 0.85
+    rCtx.beginPath()
+    rCtx.moveTo(cx - 7, flameBase)
+    rCtx.quadraticCurveTo(cx - 5, flameBase - cFlameH * 0.7, cx, flameBase - cFlameH)
+    rCtx.quadraticCurveTo(cx + 5, flameBase - cFlameH * 0.7, cx + 7, flameBase)
+    rCtx.closePath()
+    rCtx.fill()
+
+    // Inner flame (yellow core)
+    const iFlameH = 12 + Math.sin(flameTime * 1.5 + 1) * 2
+    rCtx.fillStyle = FLAME_YELLOW
+    rCtx.globalAlpha = 0.9
+    rCtx.beginPath()
+    rCtx.moveTo(cx - 4, flameBase)
+    rCtx.quadraticCurveTo(cx - 2, flameBase - iFlameH * 0.6, cx, flameBase - iFlameH)
+    rCtx.quadraticCurveTo(cx + 2, flameBase - iFlameH * 0.6, cx + 4, flameBase)
+    rCtx.closePath()
+    rCtx.fill()
+
+    // Reset alpha and shadow
+    rCtx.globalAlpha = 1.0
     rCtx.shadowColor = 'transparent'
     rCtx.shadowBlur = 0
-    rCtx.shadowOffsetY = 0
-
-    // Spike outline
-    rCtx.strokeStyle = SPIKE_DARK
-    rCtx.lineWidth = 1.5
-    rCtx.stroke()
 
     // Label pill above spike
     rCtx.textAlign = 'center'

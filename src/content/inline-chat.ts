@@ -1,24 +1,37 @@
+import { Conversation } from '@elevenlabs/client'
 import { getOverlayRoot } from './overlay'
 import { flyTo, startFollowingMouse, stopFollowingMouse } from './animated-cursor'
 import logoSvg from '../assets/momos-logo.svg?raw'
 import { highlightElement, clearHighlight } from './highlighter'
-import { hideTooltip } from './tooltip'
+import { showTooltipAnimated, hideTooltip } from './tooltip'
 import { navigateWithCursor } from './navigate-with-cursor'
-import { findElementById } from './dom-inspector'
+import { findElementById, getPageContext } from './dom-inspector'
 
 const SERVER_URL = 'http://localhost:3200'
+const AGENT_ID = import.meta.env.VITE_AGENT_ID || ''
+
+type InlineChatMode = 'text' | 'voice'
+type VoiceSession = Awaited<ReturnType<typeof Conversation.startSession>>
 
 let chatEl: HTMLDivElement | null = null
 let isOpen = false
 let abortCtrl: AbortController | null = null
 let history: Array<{ role: 'user' | 'assistant'; content: string }> = []
+let currentMode: InlineChatMode = 'text'
+let voiceSession: VoiceSession | null = null
+let isVoiceOutputMuted = false
+let voiceSessionNonce = 0
 
-export function openInlineChat(mouseX: number, mouseY: number): void {
+export function openInlineChat(mouseX: number, mouseY: number, mode: InlineChatMode = 'text'): void {
   if (isOpen) {
-    closeInlineChat()
-    return
+    if (currentMode === mode) {
+      closeInlineChat()
+      return
+    }
+    destroyInlineChat(false)
   }
   isOpen = true
+  currentMode = mode
   history = []
 
   // Position: below-right of cursor, clamped to viewport
@@ -37,13 +50,26 @@ export function openInlineChat(mouseX: number, mouseY: number): void {
   chatEl.innerHTML = `
     <div class="ic-header">
       <div class="ic-logo">${logoSvg}</div>
-      <span class="ic-title">Ask Momies</span>
-      <span class="ic-hint">Alt+K to close</span>
+      <span class="ic-title">${mode === 'voice' ? 'Talk to Momies' : 'Ask Momies'}</span>
+      <span class="ic-hint">Esc to close</span>
       <button class="ic-close">✕</button>
     </div>
     <div class="ic-messages"></div>
+    ${mode === 'voice' ? `
+      <div class="ic-voice-row">
+        <button class="ic-voice-toggle" type="button">Starting voice…</button>
+        <span class="ic-voice-status">Requesting microphone…</span>
+        <button class="ic-voice-mute" type="button" title="Mute Momies audio" aria-label="Mute Momies audio">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+      </div>
+    ` : ''}
     <div class="ic-input-row">
-      <input class="ic-input" type="text" placeholder="Ask anything about this page…" autocomplete="off" spellcheck="false"/>
+      <input class="ic-input" type="text" placeholder="${mode === 'voice' ? 'Type or speak to Momies…' : 'Ask anything about this page…'}" autocomplete="off" spellcheck="false"/>
       <button class="ic-send" title="Send">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -60,6 +86,9 @@ export function openInlineChat(mouseX: number, mouseY: number): void {
   const sendBtn = chatEl.querySelector('.ic-send') as HTMLButtonElement
   const closeBtn = chatEl.querySelector('.ic-close') as HTMLButtonElement
   const messagesEl = chatEl.querySelector('.ic-messages') as HTMLDivElement
+  const voiceToggleBtn = chatEl.querySelector('.ic-voice-toggle') as HTMLButtonElement | null
+  const voiceStatusEl = chatEl.querySelector('.ic-voice-status') as HTMLSpanElement | null
+  const voiceMuteBtn = chatEl.querySelector('.ic-voice-mute') as HTMLButtonElement | null
 
   setTimeout(() => input?.focus(), 80)
 
@@ -159,6 +188,10 @@ export function openInlineChat(mouseX: number, mouseY: number): void {
     if (e.key === 'Enter' && !e.shiftKey) send()
   })
 
+  if (mode === 'voice' && voiceToggleBtn && voiceStatusEl && voiceMuteBtn) {
+    wireVoiceControls(messagesEl, voiceToggleBtn, voiceMuteBtn, voiceStatusEl)
+  }
+
   // Escape closes
   const onKeydown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') closeInlineChat()
@@ -175,18 +208,27 @@ export function openInlineChat(mouseX: number, mouseY: number): void {
 }
 
 export function closeInlineChat(): void {
+  destroyInlineChat(true)
+}
+
+function destroyInlineChat(restoreMascot: boolean): void {
   abortCtrl?.abort()
+  abortCtrl = null
+  stopVoiceSession()
   if (chatEl) {
     ;(chatEl as HTMLDivElement & { _escCleanup?: () => void })._escCleanup?.()
-    chatEl.classList.remove('ic-visible')
     const el = chatEl
-    setTimeout(() => el.parentNode?.removeChild(el), 220)
+    el.classList.remove('ic-visible')
+    el.remove()
     chatEl = null
   }
   isOpen = false
+  currentMode = 'text'
   clearHighlight()
   hideTooltip()
-  startFollowingMouse()
+  if (restoreMascot) {
+    startFollowingMouse()
+  }
 }
 
 function appendBubble(
@@ -216,6 +258,17 @@ async function executeToolCall(name: string, args: Record<string, unknown>): Pro
         const rect = el.getBoundingClientRect()
         await flyTo(rect.left + rect.width / 2, rect.top + rect.height / 2 - 24, 650)
         highlightElement(el, false)
+        if (typeof args.message === 'string' && args.message.trim()) {
+          await showTooltipAnimated(el, args.message, 15)
+        }
+      }
+      break
+    }
+    case 'highlight_element': {
+      const el = findElementById(args.element_id as string)
+      if (el) {
+        clearHighlight()
+        highlightElement(el, false)
       }
       break
     }
@@ -242,6 +295,160 @@ async function executeToolCall(name: string, args: Record<string, unknown>): Pro
       clearHighlight()
       hideTooltip()
       break
+  }
+}
+
+function wireVoiceControls(
+  messagesEl: HTMLDivElement,
+  toggleBtn: HTMLButtonElement,
+  muteBtn: HTMLButtonElement,
+  statusEl: HTMLSpanElement
+): void {
+  const setVoiceUi = (
+    statusText: string,
+    toggleText: string,
+    options?: { muteDisabled?: boolean; muteActive?: boolean }
+  ) => {
+    statusEl.textContent = statusText
+    toggleBtn.textContent = toggleText
+    muteBtn.disabled = options?.muteDisabled ?? !voiceSession
+    muteBtn.classList.toggle('ic-voice-mute-active', options?.muteActive ?? false)
+  }
+
+  const startVoice = async () => {
+    const nonce = ++voiceSessionNonce
+    toggleBtn.disabled = true
+    muteBtn.disabled = true
+    setVoiceUi('Requesting microphone…', 'Starting voice…', { muteDisabled: true })
+
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true })
+
+      let connectionConfig: { agentId: string } | { signedUrl: string }
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/signed-url`)
+        if (res.ok) {
+          const { signedUrl } = await res.json() as { signedUrl: string }
+          connectionConfig = { signedUrl }
+        } else {
+          connectionConfig = { agentId: AGENT_ID }
+        }
+      } catch {
+        connectionConfig = { agentId: AGENT_ID }
+      }
+
+      const conversation = await Conversation.startSession({
+        ...connectionConfig,
+        clientTools: {
+          point_at_element: async (params: Record<string, unknown>) => {
+            await executeToolCall('point_at_element', params)
+            return `Pointed at ${params.element_id as string}`
+          },
+          highlight_element: async (params: Record<string, unknown>) => {
+            await executeToolCall('highlight_element', params)
+            return `Highlighted ${params.element_id as string}`
+          },
+          navigate_to_page: async (params: Record<string, unknown>) => {
+            await executeToolCall('navigate_to_page', params)
+            return `Navigated to ${params.page_id as string}`
+          },
+          get_page_context: async () => JSON.stringify(getPageContext()),
+          fill_field: async (params: Record<string, unknown>) => {
+            await executeToolCall('fill_field', params)
+            return `Filled ${params.element_id as string}`
+          },
+          clear_highlights: async () => {
+            await executeToolCall('clear_highlights', {})
+            return 'Cleared highlights'
+          },
+        },
+        onConnect: () => {
+          if (nonce !== voiceSessionNonce) return
+          setVoiceUi('Listening…', 'Stop voice', { muteActive: isVoiceOutputMuted })
+        },
+        onDisconnect: () => {
+          if (nonce !== voiceSessionNonce) return
+          voiceSession = null
+          isVoiceOutputMuted = false
+          setVoiceUi('Voice stopped', 'Start voice', { muteDisabled: true })
+        },
+        onError: (error: unknown) => {
+          if (nonce !== voiceSessionNonce) return
+          console.error('[Momies] Inline voice error:', error)
+          voiceSession = null
+          isVoiceOutputMuted = false
+          setVoiceUi('Voice unavailable', 'Retry voice', { muteDisabled: true })
+          appendBubble(messagesEl, 'assistant', 'Voice mode failed to start. Check the dev server and ElevenLabs config, then try again.').classList.add('ic-error')
+          scrollMessages(messagesEl)
+        },
+        onModeChange: (mode) => {
+          if (nonce !== voiceSessionNonce) return
+          setVoiceUi(
+            mode.mode === 'speaking' ? 'Momies is speaking…' : 'Listening…',
+            'Stop voice',
+            { muteActive: isVoiceOutputMuted }
+          )
+        },
+        onMessage: (message) => {
+          if (nonce !== voiceSessionNonce || !message.message) return
+          appendBubble(messagesEl, message.source === 'user' ? 'user' : 'assistant', message.message)
+          scrollMessages(messagesEl)
+        },
+      })
+
+      if (nonce !== voiceSessionNonce) {
+        await conversation.endSession()
+        return
+      }
+
+      voiceSession = conversation
+      isVoiceOutputMuted = false
+      setVoiceUi('Listening…', 'Stop voice', { muteActive: false })
+    } catch (error) {
+      if (nonce !== voiceSessionNonce) return
+      console.error('[Momies] Failed to start inline voice:', error)
+      voiceSession = null
+      isVoiceOutputMuted = false
+      setVoiceUi('Voice unavailable', 'Retry voice', { muteDisabled: true })
+      appendBubble(messagesEl, 'assistant', 'Microphone access or the voice connection failed. Allow mic access and make sure the local server is running.')
+        .classList.add('ic-error')
+      scrollMessages(messagesEl)
+    } finally {
+      toggleBtn.disabled = false
+      muteBtn.disabled = !voiceSession
+    }
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    if (voiceSession) {
+      stopVoiceSession()
+      setVoiceUi('Voice stopped', 'Start voice', { muteDisabled: true })
+      return
+    }
+    void startVoice()
+  })
+
+  muteBtn.addEventListener('click', async () => {
+    if (!voiceSession) return
+
+    isVoiceOutputMuted = !isVoiceOutputMuted
+    await voiceSession.setVolume({ volume: isVoiceOutputMuted ? 0 : 1 })
+    setVoiceUi(statusEl.textContent || 'Listening…', 'Stop voice', {
+      muteActive: isVoiceOutputMuted,
+    })
+  })
+
+  void startVoice()
+}
+
+function stopVoiceSession(): void {
+  voiceSessionNonce += 1
+  const session = voiceSession
+  voiceSession = null
+  isVoiceOutputMuted = false
+  if (session) {
+    void session.endSession()
   }
 }
 

@@ -192,6 +192,60 @@
 
 .ic-messages:empty { display: none; }
 
+.ic-voice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 0;
+}
+
+.ic-voice-toggle {
+  border: none;
+  border-radius: 999px;
+  background: #e74c3c;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.ic-voice-toggle:hover { opacity: 0.9; }
+.ic-voice-toggle:disabled { opacity: 0.5; cursor: wait; }
+
+.ic-voice-status {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ic-voice-mute {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: white;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ic-voice-mute:hover { border-color: #d1d5db; color: #111827; }
+.ic-voice-mute:disabled { opacity: 0.4; cursor: not-allowed; }
+.ic-voice-mute.ic-voice-mute-active {
+  background: #fff0f0;
+  color: #e74c3c;
+  border-color: rgba(231, 76, 60, 0.28);
+}
+
 .ic-bubble {
   max-width: 88%;
   padding: 7px 11px;

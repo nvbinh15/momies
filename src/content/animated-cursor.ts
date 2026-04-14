@@ -192,6 +192,25 @@ export function hideCursor(): void {
   }
 }
 
+/**
+ * Set the mascot badge visual state for voice mode.
+ */
+export function setMascotState(state: 'idle' | 'listening' | 'speaking'): void {
+  const cursor = ensureCursor()
+  const badge = cursor.querySelector('.mascot-badge') as HTMLElement | null
+  if (!badge) return
+  badge.classList.remove('mascot-listening', 'mascot-speaking')
+  if (state === 'listening') badge.classList.add('mascot-listening')
+  else if (state === 'speaking') badge.classList.add('mascot-speaking')
+}
+
+/**
+ * Get the mascot's current viewport position.
+ */
+export function getMascotPosition(): { x: number; y: number } {
+  return { x: followCurrentX, y: followCurrentY }
+}
+
 export function destroyCursor(): void {
   if (animationFrame) {
     cancelAnimationFrame(animationFrame)

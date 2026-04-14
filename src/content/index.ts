@@ -9,7 +9,7 @@ import {
   updateFollowTarget,
 } from './animated-cursor'
 import { highlightElement, clearHighlight } from './highlighter'
-import { showTooltipAnimated, hideTooltip } from './tooltip'
+import { showTooltipAnimated, hideTooltip, hideResponseTooltip } from './tooltip'
 import { getPageContext, findElementById } from './dom-inspector'
 import { navigateWithCursor } from './navigate-with-cursor'
 import { openInlineChat, closeInlineChat } from './inline-chat'
@@ -167,6 +167,7 @@ async function handleMessage(message: ContentMessage): Promise<unknown> {
       closeInlineChat()
       clearHighlight()
       hideTooltip()
+      hideResponseTooltip()
       hideCursor()
       setTimeout(() => startFollowingMouse(), 400)
       return { success: true }

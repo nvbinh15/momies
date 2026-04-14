@@ -264,36 +264,10 @@ p, li {
 }
 .col { flex: 1; }
 
-/* ───── Price card ───── */
-.price-card {
-  background: var(--white);
-  border-radius: 20px;
-  padding: 40px;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.06);
-  text-align: center;
-}
-.price-old {
-  font-size: 56px; font-weight: 700;
-  color: var(--red);
-  position: relative; display: inline-block;
-}
-.price-old::after {
-  content: '';
-  position: absolute; left: -4px; top: 50%;
-  height: 4px; background: var(--red);
-  width: 0;
-}
-.price-old.struck::after {
-  animation: strikethrough 0.5s ease forwards;
-  width: calc(100% + 8px);
-}
-.price-new {
-  font-size: 80px; font-weight: 700;
-  color: var(--green);
-  opacity: 0; transform: scale(0);
-}
-.price-new.pop {
-  animation: bounceIn 0.6s ease forwards;
+/* ───── Chart canvas ───── */
+#costChart {
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
 }
 
 /* ───── Capability pills ───── */
@@ -481,7 +455,7 @@ p, li {
 </section>
 
 <!-- ══════════ SLIDE 7: Ben meets Binh ══════════ -->
-<section class="slide" id="s7" data-builds="3">
+<section class="slide" id="s7" data-builds="4">
   <h2>Ben talks to <span class="red">Binh</span></h2>
   <div class="convo" style="margin-top:24px">
     <div class="build" style="width:100%">
@@ -493,40 +467,31 @@ p, li {
     <div class="build" style="width:100%">
       <div class="convo-row left">
         <div class="avatar tiny"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood">😩</span></div>
-        <div class="bubble" style="margin:0;text-align:left">"I need <strong>2 more CS associates</strong>."</div>
+        <div class="bubble" style="margin:0;text-align:left">"I need <strong>2 more CS associates</strong> just for today."</div>
       </div>
     </div>
     <div class="build" style="width:100%">
-      <div style="text-align:center;margin-top:8px">
-        <p style="font-size:40px;font-weight:700;color:var(--red)">$2,000<span style="font-size:22px;font-weight:400;color:var(--gray)">/month</span> × 2 = <span style="color:var(--red)">$4,000</span><span style="font-size:22px;font-weight:400;color:var(--gray)">/month</span></p>
+      <div class="convo-row left">
+        <div class="avatar tiny"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood">😩</span></div>
+        <div class="bubble" style="margin:0;text-align:left">"And as we sign <strong>bigger brands</strong>... I'll need even more."</div>
       </div>
+    </div>
+    <div class="build" style="width:100%;text-align:center;margin-top:12px">
+      <p style="font-size:22px;color:var(--slate)">More customers → more onboarding calls → <span class="red" style="font-weight:600">more hires</span></p>
+      <p style="font-size:18px;color:var(--gray);margin-top:4px">The cost grows linearly. Forever.</p>
     </div>
   </div>
 </section>
 
 <!-- ══════════ SLIDE 8: The Reveal ══════════ -->
-<section class="slide" id="s8" data-builds="3">
+<section class="slide" id="s8" data-builds="2">
   <div class="build">
     <div class="avatar" style="width:80px;height:80px;margin-bottom:8px"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U077MHEV0LR-3b5797e49605-512" alt="Binh"></div><span class="mood" style="font-size:28px;width:36px;height:36px">🤨</span></div>
     <h2 style="margin-bottom:8px">Binh says: <span class="red">"No."</span></h2>
+    <p style="font-size:26px;margin-top:12px">Use <strong class="red">Momies</strong> instead.</p>
   </div>
-  <div class="build" style="margin-top:20px">
-    <p style="font-size:26px;margin-bottom:20px">Binh says: use <strong class="red">Momies</strong>.</p>
-    <div style="display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap">
-      <div style="text-align:center">
-        <p class="gray small" style="margin-bottom:4px">Hiring 2 CS associates</p>
-        <div class="price-old" id="price-old">$4,000<span style="font-size:20px;font-weight:400">/mo</span></div>
-      </div>
-      <div style="font-size:40px;color:var(--gray)">→</div>
-      <div style="text-align:center">
-        <p class="gray small" style="margin-bottom:4px">Momies</p>
-        <div class="price-new" id="price-new">$20<span style="font-size:24px;font-weight:400">/mo</span></div>
-      </div>
-    </div>
-  </div>
-  <div class="build" style="margin-top:32px">
-    <p style="font-size:28px;font-weight:600;color:var(--green)">200× cost savings</p>
-    <p style="color:var(--gray);font-size:18px;margin-top:4px">And it works 24/7. No vacation days.</p>
+  <div class="build" style="margin-top:24px">
+    <p style="font-size:22px;color:var(--slate);max-width:700px">Momies handles the repetitive onboarding.<br>Ben and team focus on <strong>what actually matters</strong>.</p>
   </div>
 </section>
 
@@ -556,35 +521,39 @@ p, li {
   </div>
 </section>
 
-<!-- ══════════ SLIDE 10: The Numbers ══════════ -->
-<section class="slide" id="s10" data-builds="4">
-  <h2>The <span class="red">Impact</span></h2>
-  <div class="impact-grid" style="margin-top:28px">
-    <div class="impact-card build">
-      <div class="label">Cost</div>
-      <div class="before">$4,000 / month</div>
-      <div class="after">$20 / month</div>
-    </div>
-    <div class="impact-card build">
-      <div class="label">Onboarding Time</div>
-      <div class="before">30-min calls per customer</div>
-      <div class="after">5-min self-serve tours</div>
-    </div>
-    <div class="impact-card build">
-      <div class="label">Scalability</div>
-      <div class="before">1 CS rep = ~15 calls / day</div>
-      <div class="after">Unlimited users, same cost</div>
-    </div>
-    <div class="impact-card build">
-      <div class="label">Availability</div>
-      <div class="before">Business hours only</div>
-      <div class="after">24/7, every timezone</div>
-    </div>
+<!-- ══════════ SLIDE 10: The Scaling Chart ══════════ -->
+<section class="slide" id="s10" data-builds="3">
+  <h2>As Momos <span class="red">grows</span>...</h2>
+  <div class="build" style="margin-top:16px;position:relative">
+    <canvas id="costChart" width="800" height="380" style="display:block;margin:0 auto;"></canvas>
+  </div>
+  <div class="build" style="margin-top:16px">
+    <p style="font-size:24px;font-weight:600;color:var(--green)">The gap only gets wider.</p>
+  </div>
+  <div class="build" style="margin-top:8px">
+    <p style="font-size:20px;color:var(--slate)">10 customers or 10,000 — Momies barely blinks.</p>
   </div>
 </section>
 
-<!-- ══════════ SLIDE 11: Ben is Happy ══════════ -->
-<section class="slide" id="s11" data-builds="2">
+<!-- ══════════ SLIDE 11: Customers are Happier ══════════ -->
+<section class="slide" id="s11" data-builds="3">
+  <h2>But the <span class="red">real</span> win?</h2>
+  <div class="build" style="margin-top:28px">
+    <p style="font-size:28px;font-weight:600;color:var(--navy)">Customers are <span class="green">happier</span> 😊</p>
+    <p style="font-size:20px;color:var(--slate);margin-top:8px;max-width:700px">Repetitive "how do I..." questions get instant AI answers.<br>No more waiting for Ben to be free.</p>
+  </div>
+  <div class="build" style="margin-top:28px">
+    <p style="font-size:28px;font-weight:600;color:var(--navy)">Ben's team is <span class="green">more effective</span> 💪</p>
+    <p style="font-size:20px;color:var(--slate);margin-top:8px;max-width:700px">Instead of repeating the same walkthrough 20 times a day,<br>they focus on <strong>complex support cases that actually need a human</strong>.</p>
+  </div>
+  <div class="build" style="margin-top:28px">
+    <p style="font-size:28px;font-weight:600;color:var(--navy)">Momos <span class="green">scales fearlessly</span> 🚀</p>
+    <p style="font-size:20px;color:var(--slate);margin-top:8px;max-width:700px">Sign Wendy's? Firehouse Subs? Papa Murphy's?<br>Momies onboards them all. Ben handles what <strong>matters</strong>.</p>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 12: Ben is Happy ══════════ -->
+<section class="slide" id="s12" data-builds="2">
   <div class="avatar" style="width:200px;height:200px"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood" style="font-size:48px;width:60px;height:60px">😄</span></div>
   <h2 style="margin-top:16px">Ben is <span class="green">happy</span> again</h2>
   <div class="build">
@@ -600,8 +569,8 @@ p, li {
   </div>
 </section>
 
-<!-- ══════════ SLIDE 12: Thank You ══════════ -->
-<section class="slide" id="s12">
+<!-- ══════════ SLIDE 13: Thank You ══════════ -->
+<section class="slide" id="s13">
   <div class="momos-logo big-logo" style="margin-bottom:20px">
     <svg width="120" height="120" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M10.2665 4.58253C14.7529 4.5843 18.3899 8.29508 18.3917 12.8725C18.3917 13.6791 18.279 14.307 18.0605 14.7403C17.908 15.0481 17.6618 15.2975 17.3585 15.4478C16.4258 15.9448 14.7581 16.0138 13.0748 16.0138C12.6484 16.0138 12.2081 16.0138 11.7521 16.005C11.2962 15.9961 10.7744 15.9943 10.2665 15.9943C9.75856 15.9943 9.26103 15.9943 8.7791 16.005C8.29718 16.0156 7.88286 16.0138 7.4564 16.0138C5.78179 16.0138 4.10544 15.9448 3.17279 15.4478C2.87289 15.2957 2.62846 15.0463 2.47937 14.7403C2.26094 14.307 2.15 13.6791 2.15 12.8708C2.14826 8.29331 5.78526 4.58253 10.2717 4.58076C10.2734 4.58076 10.2734 4.58076 10.2752 4.58076L10.2665 4.58253ZM10.2752 2.667C4.75206 2.66169 0.270826 7.22677 0.265625 12.8619C0.265625 12.8655 0.265625 12.869 0.265625 12.8725C0.265625 17.5119 3.30108 17.9223 7.4564 17.9223C8.34745 17.9223 9.2905 17.9028 10.2665 17.9028C11.2425 17.9028 12.1838 17.9223 13.0748 17.9223C17.2354 17.9223 20.2656 17.5119 20.2656 12.8725C20.2656 7.23739 15.7896 2.67053 10.2665 2.66877L10.2752 2.667Z" fill="#D84339"/>
@@ -612,9 +581,7 @@ p, li {
   </div>
   <h1 style="font-size:64px"><span class="red">Momies</span></h1>
   <h3 style="color:var(--slate);font-weight:400">Your AI buddy on the Momos platform</h3>
-  <p style="font-size:24px;color:var(--navy);margin-top:36px;font-weight:500">Thank you for watching the demo!</p>
-  <p style="font-size:22px;color:var(--slate);margin-top:8px">And thank you for the Nintendo Switch 🎮</p>
-  <p class="gray" style="margin-top:32px">Built by Binh</p>
+  <p class="gray" style="margin-top:48px">Built by Binh</p>
   <p class="gray">Momos AI Hackathon 2026</p>
 </section>
 
@@ -701,24 +668,201 @@ p, li {
   }
 
   // ─── Slide-specific animation triggers ───
+  let chartDrawn = false;
+
   function triggerSlideEffects(idx) {
-    // Slide 8: reset price animations
-    if (idx === 7) {
-      document.getElementById('price-old').classList.remove('struck');
-      document.getElementById('price-new').classList.remove('pop');
+    // Slide 10 (index 9): draw chart on first build reveal
+    if (idx === 9 && !chartDrawn) {
+      // chart will be drawn on first build
     }
   }
 
   function triggerBuildEffects(slideIdx, buildNum) {
-    // Slide 8 (index 7): build 2 = strike old price & pop new price
-    if (slideIdx === 7 && buildNum === 2) {
-      setTimeout(() => {
-        document.getElementById('price-old').classList.add('struck');
-      }, 200);
-      setTimeout(() => {
-        document.getElementById('price-new').classList.add('pop');
-      }, 700);
+    // Slide 10 (index 9): draw the cost chart on build 1
+    if (slideIdx === 9 && buildNum === 1 && !chartDrawn) {
+      chartDrawn = true;
+      setTimeout(() => drawCostChart(), 100);
     }
+  }
+
+  function drawCostChart() {
+    const canvas = document.getElementById('costChart');
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const W = 800, H = 380;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const pad = { top: 40, right: 160, bottom: 50, left: 70 };
+    const cW = W - pad.left - pad.right;
+    const cH = H - pad.top - pad.bottom;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    ctx.fillStyle = '#FBF8F2';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid lines
+    ctx.strokeStyle = '#E8E5E0';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.top + (cH / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(W - pad.right, y);
+      ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#D0CCC5';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, H - pad.bottom);
+    ctx.lineTo(W - pad.right, H - pad.bottom);
+    ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = '#435D74';
+    ctx.font = '500 16px Poppins, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Customers served', W / 2, H - 8);
+
+    ctx.save();
+    ctx.translate(18, H / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Monthly cost', 0, 0);
+    ctx.restore();
+
+    // X-axis ticks
+    ctx.font = '400 13px Poppins, sans-serif';
+    ctx.fillStyle = '#A0A0A0';
+    const xLabels = ['10', '50', '200', '500', '1K', '5K', '10K'];
+    xLabels.forEach((label, i) => {
+      const x = pad.left + (cW / (xLabels.length - 1)) * i;
+      ctx.fillText(label, x, H - pad.bottom + 22);
+    });
+
+    // Data points - hiring cost (steep linear)
+    const hiringPts = [];
+    const momiesPts = [];
+    const steps = 60;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = pad.left + t * cW;
+      // Hiring: steep linear growth
+      const hiringY = pad.top + cH - (t * 0.92 * cH);
+      hiringPts.push({ x, y: hiringY });
+      // Momies: very gentle slope (logarithmic feel)
+      const momiesY = pad.top + cH - (0.05 + Math.log(1 + t * 4) * 0.06) * cH;
+      momiesPts.push({ x, y: momiesY });
+    }
+
+    // Animate the lines
+    let frame = 0;
+    const totalFrames = 50;
+
+    function animateChart() {
+      frame++;
+      const progress = Math.min(frame / totalFrames, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      const drawTo = Math.floor(eased * steps);
+
+      // Clear chart area
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.left + 1, pad.top, cW, cH);
+      ctx.clip();
+      ctx.fillStyle = '#FBF8F2';
+      ctx.fillRect(pad.left + 1, pad.top, cW, cH);
+
+      // Redraw grid
+      ctx.strokeStyle = '#E8E5E0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (cH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+      }
+
+      // Fill area between lines
+      if (drawTo > 1) {
+        ctx.fillStyle = 'rgba(18, 170, 126, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(momiesPts[0].x, momiesPts[0].y);
+        for (let i = 1; i <= drawTo; i++) ctx.lineTo(momiesPts[i].x, momiesPts[i].y);
+        for (let i = drawTo; i >= 0; i--) ctx.lineTo(hiringPts[i].x, hiringPts[i].y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Hiring line (red)
+      ctx.strokeStyle = '#D84339';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(hiringPts[0].x, hiringPts[0].y);
+      for (let i = 1; i <= drawTo; i++) ctx.lineTo(hiringPts[i].x, hiringPts[i].y);
+      ctx.stroke();
+
+      // Momies line (green)
+      ctx.strokeStyle = '#12AA7E';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(momiesPts[0].x, momiesPts[0].y);
+      for (let i = 1; i <= drawTo; i++) ctx.lineTo(momiesPts[i].x, momiesPts[i].y);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Labels at the end of lines (in the right padding area)
+      if (progress >= 0.85) {
+        const labelAlpha = Math.min((progress - 0.85) / 0.15, 1);
+        const hp = hiringPts[drawTo];
+        const mp = momiesPts[drawTo];
+        const labelX = pad.left + cW + 14;
+
+        // Clear the label area so text doesn't stack
+        ctx.fillStyle = '#FBF8F2';
+        ctx.fillRect(pad.left + cW + 1, pad.top, pad.right, cH);
+
+        ctx.save();
+        ctx.globalAlpha = labelAlpha;
+
+        // Hiring label
+        ctx.font = '600 14px Poppins, sans-serif';
+        ctx.fillStyle = '#D84339';
+        ctx.textAlign = 'left';
+        ctx.fillText('Hiring CS reps', labelX, hp.y + 2);
+        ctx.font = '400 12px Poppins, sans-serif';
+        ctx.fillText('scales linearly', labelX, hp.y + 20);
+
+        // Momies label
+        ctx.font = '600 14px Poppins, sans-serif';
+        ctx.fillStyle = '#12AA7E';
+        ctx.fillText('Momies', labelX, mp.y + 2);
+        ctx.font = '400 12px Poppins, sans-serif';
+        ctx.fillText('nearly flat', labelX, mp.y + 20);
+
+        // Savings arrow in the middle of the gap
+        const midY = (hp.y + mp.y) / 2;
+        ctx.font = '500 13px Poppins, sans-serif';
+        ctx.fillStyle = '#12AA7E';
+        ctx.textAlign = 'right';
+        ctx.fillText('savings ↕', pad.left + cW - 8, midY + 4);
+
+        ctx.restore();
+      }
+
+      if (frame < totalFrames) requestAnimationFrame(animateChart);
+    }
+
+    animateChart();
   }
 
   // ─── Keyboard ───

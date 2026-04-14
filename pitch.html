@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Momies — Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FBF8F2;
+  --red: #D84339;
+  --navy: #30384C;
+  --slate: #435D74;
+  --gray: #A0A0A0;
+  --white: #FFFFFF;
+  --green: #12AA7E;
+  --light-red: rgba(216, 67, 57, 0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--navy);
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+/* ───── Slide container ───── */
+.deck { width: 100vw; height: 100vh; position: relative; }
+
+.slide {
+  position: absolute; inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 100px;
+  background: var(--bg);
+  color: var(--navy);
+  text-align: center;
+}
+.slide.active {
+  display: flex;
+  animation: slideIn 0.45s ease-out both;
+}
+
+.slide.left { text-align: left; align-items: flex-start; }
+
+/* ───── Typography ───── */
+h1 {
+  font-weight: 600; font-size: 52px; line-height: 1.2;
+  color: var(--navy); margin-bottom: 20px;
+}
+h2 {
+  font-weight: 600; font-size: 40px; line-height: 1.25;
+  color: var(--navy); margin-bottom: 16px;
+}
+h3 {
+  font-weight: 500; font-size: 24px; line-height: 1.4;
+  color: var(--slate); margin-bottom: 12px;
+}
+p, li {
+  font-weight: 400; font-size: 22px; line-height: 1.6;
+  color: var(--slate);
+}
+.red { color: var(--red); }
+.green { color: var(--green); }
+.navy { color: var(--navy); }
+.gray { color: var(--gray); font-size: 16px; }
+.small { font-size: 16px; }
+.big { font-size: 72px; font-weight: 700; }
+.huge { font-size: 96px; font-weight: 700; }
+
+/* ───── Build steps ───── */
+.build {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.build.visible {
+  opacity: 1; transform: translateY(0);
+}
+
+/* ───── Progress bar ───── */
+.progress {
+  position: fixed; top: 0; left: 0; height: 4px;
+  background: var(--red); z-index: 100;
+  transition: width 0.35s ease;
+}
+.slide-num {
+  position: fixed; bottom: 20px; right: 32px;
+  font-size: 14px; color: var(--gray); z-index: 100;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* ───── Animations ───── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes shake {
+  0%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(-8deg); }
+  20% { transform: rotate(8deg); }
+  30% { transform: rotate(-8deg); }
+  40% { transform: rotate(8deg); }
+  50% { transform: rotate(0deg); }
+}
+@keyframes shakeHard {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  5%  { transform: rotate(-12deg) scale(1.05); }
+  10% { transform: rotate(12deg) scale(1.05); }
+  15% { transform: rotate(-12deg) scale(1.1); }
+  20% { transform: rotate(12deg) scale(1.1); }
+  25% { transform: rotate(-10deg) scale(1.05); }
+  30% { transform: rotate(10deg) scale(1.05); }
+  35% { transform: rotate(0deg) scale(1); }
+}
+@keyframes bounceIn {
+  0%   { transform: scale(0); opacity: 0; }
+  50%  { transform: scale(1.2); }
+  70%  { transform: scale(0.9); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes strikethrough {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(216,67,57,0.3); }
+  50%      { box-shadow: 0 0 0 12px rgba(216,67,57,0); }
+}
+@keyframes checkPop {
+  0%   { transform: scale(0) rotate(-45deg); }
+  60%  { transform: scale(1.3) rotate(0deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* ───── Ben's face ───── */
+.avatar {
+  width: 180px; height: 180px;
+  position: relative;
+  margin: 24px auto;
+  transition: all 0.3s ease;
+}
+.avatar .img-wrap {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid #FFCC80;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+}
+.avatar img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.avatar .mood {
+  position: absolute; bottom: -4px; right: -4px;
+  font-size: 40px; line-height: 1;
+  background: var(--white);
+  border-radius: 50%;
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  z-index: 2;
+}
+.avatar.small-face {
+  width: 100px; height: 100px;
+  margin: 12px auto;
+}
+.avatar.small-face .mood {
+  font-size: 24px; width: 32px; height: 32px; bottom: -2px; right: -2px;
+}
+.avatar.tiny {
+  width: 64px; height: 64px;
+  margin: 0; flex-shrink: 0;
+}
+.avatar.tiny .mood {
+  font-size: 18px; width: 26px; height: 26px; bottom: -2px; right: -2px;
+}
+
+/* ───── Phone icon ───── */
+.phone {
+  font-size: 64px;
+  display: inline-block;
+}
+.phone.ring { animation: shake 0.6s ease infinite; }
+.phone.ring-hard { animation: shakeHard 0.4s ease infinite; }
+
+/* ───── Chat bubble ───── */
+.bubble {
+  background: var(--white);
+  border: 2px solid #E8E5E0;
+  border-radius: 20px; border-bottom-left-radius: 4px;
+  padding: 20px 28px;
+  font-size: 22px; font-style: italic;
+  color: var(--navy);
+  max-width: 600px;
+  margin: 16px auto;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+/* ───── Todo list ───── */
+.todo-list {
+  list-style: none; text-align: left;
+  display: inline-block;
+}
+.todo-list li {
+  font-size: 26px; padding: 12px 0;
+  display: flex; align-items: center; gap: 16px;
+}
+.todo-box {
+  width: 32px; height: 32px;
+  border: 3px solid #D0CCC5;
+  border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+.todo-box.checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+.todo-box .check {
+  display: none;
+  color: white; font-size: 20px; font-weight: 700;
+}
+.todo-box.checked .check {
+  display: block;
+  animation: checkPop 0.4s ease both;
+}
+
+/* ───── Todo counter ───── */
+.todo-counter {
+  background: var(--light-red);
+  border-radius: 12px;
+  padding: 8px 20px;
+  font-size: 18px; font-weight: 500;
+  color: var(--red);
+  display: inline-block;
+  margin-top: 20px;
+}
+.todo-counter.done {
+  background: rgba(18,170,126,0.1);
+  color: var(--green);
+}
+
+/* ───── Two column ───── */
+.columns {
+  display: flex; gap: 60px;
+  align-items: center;
+  width: 100%;
+  max-width: 1100px;
+}
+.col { flex: 1; }
+
+/* ───── Price card ───── */
+.price-card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.06);
+  text-align: center;
+}
+.price-old {
+  font-size: 56px; font-weight: 700;
+  color: var(--red);
+  position: relative; display: inline-block;
+}
+.price-old::after {
+  content: '';
+  position: absolute; left: -4px; top: 50%;
+  height: 4px; background: var(--red);
+  width: 0;
+}
+.price-old.struck::after {
+  animation: strikethrough 0.5s ease forwards;
+  width: calc(100% + 8px);
+}
+.price-new {
+  font-size: 80px; font-weight: 700;
+  color: var(--green);
+  opacity: 0; transform: scale(0);
+}
+.price-new.pop {
+  animation: bounceIn 0.6s ease forwards;
+}
+
+/* ───── Capability pills ───── */
+.pills {
+  display: flex; gap: 16px; margin: 24px 0;
+  justify-content: center; flex-wrap: wrap;
+}
+.pill {
+  background: var(--white);
+  border: 2px solid #E8E5E0;
+  border-radius: 40px;
+  padding: 12px 28px;
+  font-size: 20px; font-weight: 500;
+  color: var(--navy);
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.pill-icon { font-size: 24px; }
+
+/* ───── Impact grid ───── */
+.impact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%; max-width: 900px;
+}
+.impact-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 32px;
+  text-align: left;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  border-left: 5px solid var(--green);
+}
+.impact-card .label {
+  font-size: 16px; font-weight: 500;
+  color: var(--gray); text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 8px;
+}
+.impact-card .before {
+  font-size: 20px; color: var(--red);
+  text-decoration: line-through; margin-bottom: 4px;
+}
+.impact-card .after {
+  font-size: 28px; font-weight: 700; color: var(--green);
+}
+
+/* ───── Momos logo ───── */
+.momos-logo {
+  animation: mascotFloat 3s ease-in-out infinite;
+  display: inline-block;
+}
+.momos-logo svg { width: 64px; height: 64px; }
+.momos-logo.big-logo svg { width: 120px; height: 120px; }
+
+/* ───── Conversation layout ───── */
+.convo {
+  display: flex; flex-direction: column; gap: 20px;
+  align-items: center; width: 100%; max-width: 700px;
+}
+.convo-row {
+  display: flex; align-items: center; gap: 20px;
+  width: 100%;
+}
+.convo-row.right { justify-content: flex-end; }
+.convo-row.left { justify-content: flex-start; }
+
+/* ───── Versus divider ───── */
+.vs {
+  font-size: 28px; font-weight: 700;
+  color: var(--gray);
+  margin: 12px 0;
+}
+
+/* ───── Section divider style ───── */
+.section-num {
+  font-size: 120px; font-weight: 700;
+  color: var(--red); opacity: 0.12;
+  position: absolute; top: 40px; right: 60px;
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- ══════════ SLIDE 1: Title ══════════ -->
+<section class="slide" id="s1">
+  <div class="momos-logo big-logo" style="margin-bottom: 20px">
+    <svg width="120" height="120" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10.2665 4.58253C14.7529 4.5843 18.3899 8.29508 18.3917 12.8725C18.3917 13.6791 18.279 14.307 18.0605 14.7403C17.908 15.0481 17.6618 15.2975 17.3585 15.4478C16.4258 15.9448 14.7581 16.0138 13.0748 16.0138C12.6484 16.0138 12.2081 16.0138 11.7521 16.005C11.2962 15.9961 10.7744 15.9943 10.2665 15.9943C9.75856 15.9943 9.26103 15.9943 8.7791 16.005C8.29718 16.0156 7.88286 16.0138 7.4564 16.0138C5.78179 16.0138 4.10544 15.9448 3.17279 15.4478C2.87289 15.2957 2.62846 15.0463 2.47937 14.7403C2.26094 14.307 2.15 13.6791 2.15 12.8708C2.14826 8.29331 5.78526 4.58253 10.2717 4.58076C10.2734 4.58076 10.2734 4.58076 10.2752 4.58076L10.2665 4.58253ZM10.2752 2.667C4.75206 2.66169 0.270826 7.22677 0.265625 12.8619C0.265625 12.8655 0.265625 12.869 0.265625 12.8725C0.265625 17.5119 3.30108 17.9223 7.4564 17.9223C8.34745 17.9223 9.2905 17.9028 10.2665 17.9028C11.2425 17.9028 12.1838 17.9223 13.0748 17.9223C17.2354 17.9223 20.2656 17.5119 20.2656 12.8725C20.2656 7.23739 15.7896 2.67053 10.2665 2.66877L10.2752 2.667Z" fill="#D84339"/>
+      <path d="M10.2586 9.68438C9.91365 9.68438 9.63281 9.39785 9.63281 9.04587V6.49537C9.65015 6.1434 9.94485 5.87278 10.2898 5.89047C10.6088 5.90816 10.8654 6.16816 10.8827 6.49537V9.04587C10.8827 9.39785 10.6036 9.68262 10.2586 9.68438Z" fill="#D84339"/>
+      <path d="M14.1521 9.68259C13.9198 9.68259 13.7066 9.5517 13.5991 9.34122C13.5991 9.32884 12.9057 8.02352 11.8517 7.48229C11.5431 7.32488 11.42 6.94106 11.5743 6.62623C11.7286 6.3114 12.1048 6.18582 12.4133 6.34323C13.8331 7.07018 14.667 8.67972 14.7068 8.7487C14.8663 9.06176 14.7484 9.44735 14.4416 9.61007C14.3532 9.65782 14.2526 9.68259 14.1521 9.68259Z" fill="#D84339"/>
+      <path d="M6.36796 9.68259C6.26742 9.68259 6.16687 9.65782 6.07846 9.61007C5.77162 9.44735 5.65374 9.06176 5.81323 8.7487C5.84963 8.67972 6.68 7.07018 8.10672 6.34323C8.41529 6.18582 8.79147 6.3114 8.94576 6.62623C9.10004 6.94106 8.97696 7.32488 8.66839 7.48229C7.62826 8.01291 6.93484 9.32707 6.92097 9.34122C6.81349 9.5517 6.60026 9.68259 6.36796 9.68259Z" fill="#D84339"/>
+    </svg>
+  </div>
+  <h1 style="font-size:72px;margin-bottom:8px"><span class="red">Momies</span></h1>
+  <h3>AI-Powered Onboarding for Momos</h3>
+  <p class="gray" style="margin-top:40px">Momos AI Hackathon 2026</p>
+</section>
+
+<!-- ══════════ SLIDE 2: Meet Ben ══════════ -->
+<section class="slide" id="s2">
+  <div class="avatar"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood">😊</span></div>
+  <h2>Meet <span class="red">Ben</span></h2>
+  <p>Ben is a Customer Success hero.</p>
+  <p>Ben makes customers happy using <strong>Momos</strong>.</p>
+</section>
+
+<!-- ══════════ SLIDE 3: Ben's Todos ══════════ -->
+<section class="slide" id="s3" data-builds="3">
+  <h2>Ben starts his day with <span class="red">3 important</span> todos</h2>
+  <ul class="todo-list" style="margin-top: 32px;">
+    <li class="build">
+      <span class="todo-box"><span class="check">✓</span></span>
+      Prepare quarterly business review
+    </li>
+    <li class="build">
+      <span class="todo-box"><span class="check">✓</span></span>
+      Update campaign performance metrics
+    </li>
+    <li class="build">
+      <span class="todo-box"><span class="check">✓</span></span>
+      Review new customer feedback insights
+    </li>
+  </ul>
+  <div class="build" style="margin-top:20px">
+    <div class="avatar small-face"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood">💪</span></div>
+    <p style="font-weight:500;color:var(--navy)">Let's do this!</p>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 4: Ring #1 ══════════ -->
+<section class="slide" id="s4" data-builds="3">
+  <div class="build">
+    <span class="phone ring">📞</span>
+    <div class="bubble">"Hey Ben, how do I use this platform?"</div>
+    <p class="gray">— New customer</p>
+  </div>
+  <div class="build" style="margin-top:24px">
+    <p style="font-size:26px">Ben hops on a <span class="red" style="font-weight:600">30-minute</span> call.</p>
+    <p style="font-size:20px;color:var(--gray);margin-top:4px">Walks them through every page...</p>
+  </div>
+  <div class="build" style="margin-top:24px">
+    <div class="avatar small-face"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood">😊</span></div>
+    <p style="font-weight:500">Done! Ben is still happy.</p>
+    <div class="todo-counter">Todos completed: 0 / 3</div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 5: Ring #2 ══════════ -->
+<section class="slide" id="s5" data-builds="3">
+  <div class="build">
+    <span class="phone ring">📞</span>
+    <div class="bubble">"How do I set up an offer for my customers?"</div>
+    <p class="gray">— Another customer</p>
+  </div>
+  <div class="build" style="margin-top:24px">
+    <p style="font-size:26px">Ben hops on <span class="red" style="font-weight:600">another</span> call.</p>
+    <p style="font-size:20px;color:var(--gray);margin-top:4px">Screen shares for 25 minutes...</p>
+  </div>
+  <div class="build" style="margin-top:24px">
+    <div class="avatar small-face"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood">😐</span></div>
+    <p style="font-weight:500">Done. Ben is... <span class="red">less happy</span>.</p>
+    <div class="todo-counter">Todos completed: 0 / 3</div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 6: Ring #3 ══════════ -->
+<section class="slide" id="s6" data-builds="3">
+  <div class="build">
+    <span class="phone ring-hard" style="font-size:80px">📞</span>
+    <div class="bubble" style="border-color:var(--red);font-size:24px">"Hey it's me again! How do surveys work?"</div>
+    <p class="gray">— The SAME customer from before</p>
+  </div>
+  <div class="build" style="margin-top:24px">
+    <p style="font-size:28px;font-weight:600;color:var(--red)">ANOTHER. CALL.</p>
+    <p style="font-size:20px;color:var(--gray);margin-top:4px">35 minutes this time...</p>
+  </div>
+  <div class="build" style="margin-top:24px">
+    <div class="avatar small-face"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood">😩</span></div>
+    <p style="font-weight:600;font-size:26px">Ben is <span class="red">sad</span>.</p>
+    <p style="color:var(--gray);font-size:20px;margin-top:4px">His todos? <strong>Untouched.</strong></p>
+    <div class="todo-counter">Todos completed: 0 / 3</div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 7: Ben meets Binh ══════════ -->
+<section class="slide" id="s7" data-builds="3">
+  <h2>Ben talks to <span class="red">Binh</span></h2>
+  <div class="convo" style="margin-top:24px">
+    <div class="build" style="width:100%">
+      <div class="convo-row left">
+        <div class="avatar tiny"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood">😩</span></div>
+        <div class="bubble" style="margin:0;text-align:left">"I spend all day on onboarding calls. I can't get anything done."</div>
+      </div>
+    </div>
+    <div class="build" style="width:100%">
+      <div class="convo-row left">
+        <div class="avatar tiny"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood">😩</span></div>
+        <div class="bubble" style="margin:0;text-align:left">"I need <strong>2 more CS associates</strong>."</div>
+      </div>
+    </div>
+    <div class="build" style="width:100%">
+      <div style="text-align:center;margin-top:8px">
+        <p style="font-size:40px;font-weight:700;color:var(--red)">$2,000<span style="font-size:22px;font-weight:400;color:var(--gray)">/month</span> × 2 = <span style="color:var(--red)">$4,000</span><span style="font-size:22px;font-weight:400;color:var(--gray)">/month</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 8: The Reveal ══════════ -->
+<section class="slide" id="s8" data-builds="3">
+  <div class="build">
+    <div class="avatar" style="width:80px;height:80px;margin-bottom:8px"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U077MHEV0LR-3b5797e49605-512" alt="Binh"></div><span class="mood" style="font-size:28px;width:36px;height:36px">🤨</span></div>
+    <h2 style="margin-bottom:8px">Binh says: <span class="red">"No."</span></h2>
+  </div>
+  <div class="build" style="margin-top:20px">
+    <p style="font-size:26px;margin-bottom:20px">Binh says: use <strong class="red">Momies</strong>.</p>
+    <div style="display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap">
+      <div style="text-align:center">
+        <p class="gray small" style="margin-bottom:4px">Hiring 2 CS associates</p>
+        <div class="price-old" id="price-old">$4,000<span style="font-size:20px;font-weight:400">/mo</span></div>
+      </div>
+      <div style="font-size:40px;color:var(--gray)">→</div>
+      <div style="text-align:center">
+        <p class="gray small" style="margin-bottom:4px">Momies</p>
+        <div class="price-new" id="price-new">$20<span style="font-size:24px;font-weight:400">/mo</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="build" style="margin-top:32px">
+    <p style="font-size:28px;font-weight:600;color:var(--green)">200× cost savings</p>
+    <p style="color:var(--gray);font-size:18px;margin-top:4px">And it works 24/7. No vacation days.</p>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 9: What is Momies ══════════ -->
+<section class="slide" id="s9" data-builds="2">
+  <div class="momos-logo" style="margin-bottom:16px">
+    <svg width="64" height="64" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10.2665 4.58253C14.7529 4.5843 18.3899 8.29508 18.3917 12.8725C18.3917 13.6791 18.279 14.307 18.0605 14.7403C17.908 15.0481 17.6618 15.2975 17.3585 15.4478C16.4258 15.9448 14.7581 16.0138 13.0748 16.0138C12.6484 16.0138 12.2081 16.0138 11.7521 16.005C11.2962 15.9961 10.7744 15.9943 10.2665 15.9943C9.75856 15.9943 9.26103 15.9943 8.7791 16.005C8.29718 16.0156 7.88286 16.0138 7.4564 16.0138C5.78179 16.0138 4.10544 15.9448 3.17279 15.4478C2.87289 15.2957 2.62846 15.0463 2.47937 14.7403C2.26094 14.307 2.15 13.6791 2.15 12.8708C2.14826 8.29331 5.78526 4.58253 10.2717 4.58076C10.2734 4.58076 10.2734 4.58076 10.2752 4.58076L10.2665 4.58253ZM10.2752 2.667C4.75206 2.66169 0.270826 7.22677 0.265625 12.8619C0.265625 12.8655 0.265625 12.869 0.265625 12.8725C0.265625 17.5119 3.30108 17.9223 7.4564 17.9223C8.34745 17.9223 9.2905 17.9028 10.2665 17.9028C11.2425 17.9028 12.1838 17.9223 13.0748 17.9223C17.2354 17.9223 20.2656 17.5119 20.2656 12.8725C20.2656 7.23739 15.7896 2.67053 10.2665 2.66877L10.2752 2.667Z" fill="#D84339"/>
+      <path d="M10.2586 9.68438C9.91365 9.68438 9.63281 9.39785 9.63281 9.04587V6.49537C9.65015 6.1434 9.94485 5.87278 10.2898 5.89047C10.6088 5.90816 10.8654 6.16816 10.8827 6.49537V9.04587C10.8827 9.39785 10.6036 9.68262 10.2586 9.68438Z" fill="#D84339"/>
+      <path d="M14.1521 9.68259C13.9198 9.68259 13.7066 9.5517 13.5991 9.34122C13.5991 9.32884 12.9057 8.02352 11.8517 7.48229C11.5431 7.32488 11.42 6.94106 11.5743 6.62623C11.7286 6.3114 12.1048 6.18582 12.4133 6.34323C13.8331 7.07018 14.667 8.67972 14.7068 8.7487C14.8663 9.06176 14.7484 9.44735 14.4416 9.61007C14.3532 9.65782 14.2526 9.68259 14.1521 9.68259Z" fill="#D84339"/>
+      <path d="M6.36796 9.68259C6.26742 9.68259 6.16687 9.65782 6.07846 9.61007C5.77162 9.44735 5.65374 9.06176 5.81323 8.7487C5.84963 8.67972 6.68 7.07018 8.10672 6.34323C8.41529 6.18582 8.79147 6.3114 8.94576 6.62623C9.10004 6.94106 8.97696 7.32488 8.66839 7.48229C7.62826 8.01291 6.93484 9.32707 6.92097 9.34122C6.81349 9.5517 6.60026 9.68259 6.36796 9.68259Z" fill="#D84339"/>
+    </svg>
+  </div>
+  <h2>So, what is <span class="red">Momies</span>?</h2>
+  <p style="font-size:26px;max-width:800px;margin:8px auto 0">An AI-powered Chrome extension that onboards Momos users<br><strong>so Ben doesn't have to.</strong></p>
+  <div class="build">
+    <div class="pills" style="margin-top:32px">
+      <div class="pill"><span class="pill-icon">🗺️</span> Guided Tours</div>
+      <div class="pill"><span class="pill-icon">🎙️</span> Voice Assistant</div>
+      <div class="pill"><span class="pill-icon">💬</span> Text Chat</div>
+      <div class="pill"><span class="pill-icon">🎮</span> Easter Eggs</div>
+    </div>
+  </div>
+  <div class="build" style="margin-top:32px">
+    <p style="font-size:28px;font-weight:600;color:var(--navy)">Let us show you...</p>
+    <p class="gray" style="margin-top:4px">[ Live Demo ]</p>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 10: The Numbers ══════════ -->
+<section class="slide" id="s10" data-builds="4">
+  <h2>The <span class="red">Impact</span></h2>
+  <div class="impact-grid" style="margin-top:28px">
+    <div class="impact-card build">
+      <div class="label">Cost</div>
+      <div class="before">$4,000 / month</div>
+      <div class="after">$20 / month</div>
+    </div>
+    <div class="impact-card build">
+      <div class="label">Onboarding Time</div>
+      <div class="before">30-min calls per customer</div>
+      <div class="after">5-min self-serve tours</div>
+    </div>
+    <div class="impact-card build">
+      <div class="label">Scalability</div>
+      <div class="before">1 CS rep = ~15 calls / day</div>
+      <div class="after">Unlimited users, same cost</div>
+    </div>
+    <div class="impact-card build">
+      <div class="label">Availability</div>
+      <div class="before">Business hours only</div>
+      <div class="after">24/7, every timezone</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 11: Ben is Happy ══════════ -->
+<section class="slide" id="s11" data-builds="2">
+  <div class="avatar" style="width:200px;height:200px"><div class="img-wrap"><img src="https://ca.slack-edge.com/T01EKU6SKT9-U0786S0JX7X-068bdfcd961f-512" alt="Ben"></div><span class="mood" style="font-size:48px;width:60px;height:60px">😄</span></div>
+  <h2 style="margin-top:16px">Ben is <span class="green">happy</span> again</h2>
+  <div class="build">
+    <ul class="todo-list" style="margin-top:20px">
+      <li><span class="todo-box checked"><span class="check">✓</span></span> Prepare quarterly business review</li>
+      <li><span class="todo-box checked"><span class="check">✓</span></span> Update campaign performance metrics</li>
+      <li><span class="todo-box checked"><span class="check">✓</span></span> Review new customer feedback insights</li>
+    </ul>
+    <div class="todo-counter done" style="margin-top:16px">Todos completed: 3 / 3 🎉</div>
+  </div>
+  <div class="build" style="margin-top:24px">
+    <p style="font-size:24px;font-weight:500;max-width:600px"><span class="red">Momies</span> handles onboarding.<br>Ben handles what <strong>matters</strong>.</p>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 12: Thank You ══════════ -->
+<section class="slide" id="s12">
+  <div class="momos-logo big-logo" style="margin-bottom:20px">
+    <svg width="120" height="120" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10.2665 4.58253C14.7529 4.5843 18.3899 8.29508 18.3917 12.8725C18.3917 13.6791 18.279 14.307 18.0605 14.7403C17.908 15.0481 17.6618 15.2975 17.3585 15.4478C16.4258 15.9448 14.7581 16.0138 13.0748 16.0138C12.6484 16.0138 12.2081 16.0138 11.7521 16.005C11.2962 15.9961 10.7744 15.9943 10.2665 15.9943C9.75856 15.9943 9.26103 15.9943 8.7791 16.005C8.29718 16.0156 7.88286 16.0138 7.4564 16.0138C5.78179 16.0138 4.10544 15.9448 3.17279 15.4478C2.87289 15.2957 2.62846 15.0463 2.47937 14.7403C2.26094 14.307 2.15 13.6791 2.15 12.8708C2.14826 8.29331 5.78526 4.58253 10.2717 4.58076C10.2734 4.58076 10.2734 4.58076 10.2752 4.58076L10.2665 4.58253ZM10.2752 2.667C4.75206 2.66169 0.270826 7.22677 0.265625 12.8619C0.265625 12.8655 0.265625 12.869 0.265625 12.8725C0.265625 17.5119 3.30108 17.9223 7.4564 17.9223C8.34745 17.9223 9.2905 17.9028 10.2665 17.9028C11.2425 17.9028 12.1838 17.9223 13.0748 17.9223C17.2354 17.9223 20.2656 17.5119 20.2656 12.8725C20.2656 7.23739 15.7896 2.67053 10.2665 2.66877L10.2752 2.667Z" fill="#D84339"/>
+      <path d="M10.2586 9.68438C9.91365 9.68438 9.63281 9.39785 9.63281 9.04587V6.49537C9.65015 6.1434 9.94485 5.87278 10.2898 5.89047C10.6088 5.90816 10.8654 6.16816 10.8827 6.49537V9.04587C10.8827 9.39785 10.6036 9.68262 10.2586 9.68438Z" fill="#D84339"/>
+      <path d="M14.1521 9.68259C13.9198 9.68259 13.7066 9.5517 13.5991 9.34122C13.5991 9.32884 12.9057 8.02352 11.8517 7.48229C11.5431 7.32488 11.42 6.94106 11.5743 6.62623C11.7286 6.3114 12.1048 6.18582 12.4133 6.34323C13.8331 7.07018 14.667 8.67972 14.7068 8.7487C14.8663 9.06176 14.7484 9.44735 14.4416 9.61007C14.3532 9.65782 14.2526 9.68259 14.1521 9.68259Z" fill="#D84339"/>
+      <path d="M6.36796 9.68259C6.26742 9.68259 6.16687 9.65782 6.07846 9.61007C5.77162 9.44735 5.65374 9.06176 5.81323 8.7487C5.84963 8.67972 6.68 7.07018 8.10672 6.34323C8.41529 6.18582 8.79147 6.3114 8.94576 6.62623C9.10004 6.94106 8.97696 7.32488 8.66839 7.48229C7.62826 8.01291 6.93484 9.32707 6.92097 9.34122C6.81349 9.5517 6.60026 9.68259 6.36796 9.68259Z" fill="#D84339"/>
+    </svg>
+  </div>
+  <h1 style="font-size:64px"><span class="red">Momies</span></h1>
+  <h3 style="color:var(--slate);font-weight:400">Your AI buddy on the Momos platform</h3>
+  <p style="font-size:24px;color:var(--navy);margin-top:36px;font-weight:500">Thank you for watching the demo!</p>
+  <p style="font-size:22px;color:var(--slate);margin-top:8px">And thank you for the Nintendo Switch 🎮</p>
+  <p class="gray" style="margin-top:32px">Built by Binh</p>
+  <p class="gray">Momos AI Hackathon 2026</p>
+</section>
+
+</div><!-- /deck -->
+
+<!-- Progress bar & slide counter -->
+<div class="progress" id="progress"></div>
+<div class="slide-num" id="slideNum"></div>
+
+<script>
+(function() {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+  let buildIdx = 0; // next build to reveal on current slide
+
+  const progressEl = document.getElementById('progress');
+  const slideNumEl = document.getElementById('slideNum');
+
+  function getBuilds(slide) {
+    return Array.from(slide.querySelectorAll('.build'));
+  }
+
+  function updateUI() {
+    // Show/hide slides
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === current);
+    });
+    // Progress bar
+    progressEl.style.width = ((current + 1) / total * 100) + '%';
+    // Slide number
+    slideNumEl.textContent = (current + 1) + ' / ' + total;
+    // Reset build index
+    const builds = getBuilds(slides[current]);
+    // Count already-visible builds (for going backward)
+    buildIdx = builds.filter(b => b.classList.contains('visible')).length;
+
+    // Trigger slide-specific animations
+    triggerSlideEffects(current);
+  }
+
+  function revealAllBuilds(slide) {
+    getBuilds(slide).forEach(b => b.classList.add('visible'));
+  }
+
+  function hideAllBuilds(slide) {
+    getBuilds(slide).forEach(b => b.classList.remove('visible'));
+  }
+
+  function next() {
+    const builds = getBuilds(slides[current]);
+    // If there are unrevealed builds, reveal the next one
+    if (buildIdx < builds.length) {
+      builds[buildIdx].classList.add('visible');
+      buildIdx++;
+      // Trigger per-build effects
+      triggerBuildEffects(current, buildIdx);
+      return;
+    }
+    // Otherwise advance slide
+    if (current < total - 1) {
+      current++;
+      hideAllBuilds(slides[current]);
+      buildIdx = 0;
+      updateUI();
+    }
+  }
+
+  function prev() {
+    if (current > 0) {
+      current--;
+      revealAllBuilds(slides[current]);
+      updateUI();
+    }
+  }
+
+  function goTo(idx) {
+    if (idx >= 0 && idx < total) {
+      current = idx;
+      hideAllBuilds(slides[current]);
+      buildIdx = 0;
+      updateUI();
+    }
+  }
+
+  // ─── Slide-specific animation triggers ───
+  function triggerSlideEffects(idx) {
+    // Slide 8: reset price animations
+    if (idx === 7) {
+      document.getElementById('price-old').classList.remove('struck');
+      document.getElementById('price-new').classList.remove('pop');
+    }
+  }
+
+  function triggerBuildEffects(slideIdx, buildNum) {
+    // Slide 8 (index 7): build 2 = strike old price & pop new price
+    if (slideIdx === 7 && buildNum === 2) {
+      setTimeout(() => {
+        document.getElementById('price-old').classList.add('struck');
+      }, 200);
+      setTimeout(() => {
+        document.getElementById('price-new').classList.add('pop');
+      }, 700);
+    }
+  }
+
+  // ─── Keyboard ───
+  document.addEventListener('keydown', (e) => {
+    switch(e.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+      case ' ':
+        e.preventDefault();
+        next();
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        e.preventDefault();
+        prev();
+        break;
+      case 'Home':
+        e.preventDefault();
+        goTo(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        goTo(total - 1);
+        revealAllBuilds(slides[current]);
+        buildIdx = getBuilds(slides[current]).length;
+        break;
+      case 'f':
+      case 'F':
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+        break;
+    }
+  });
+
+  // ─── Click to advance ───
+  document.addEventListener('click', (e) => {
+    // Don't advance if clicking a link
+    if (e.target.closest('a')) return;
+    next();
+  });
+
+  // ─── Init ───
+  updateUI();
+})();
+</script>
+</body>
+</html>

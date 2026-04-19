@@ -7,12 +7,14 @@ import { TextInput } from './TextInput'
 import momosLogo from '../../assets/momos-logo.svg'
 import type { TranscriptEntry } from '../../shared/types'
 
-interface ConversationViewProps {
-  tourId: string | null
-  onBack: () => void
-}
+const SAMPLE_PROMPTS = [
+  'Give me a quick tour of the platform',
+  'How do I manage customer reviews?',
+  'Show me how to read the analytics dashboard',
+  'How do I create a campaign?',
+]
 
-export function ConversationView({ tourId, onBack }: ConversationViewProps) {
+export function ConversationView() {
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([])
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -31,7 +33,7 @@ export function ConversationView({ tourId, onBack }: ConversationViewProps) {
   }, [])
 
   const { status, startSession, endSession, isMuted, toggleMute } = useAgent({
-    tourId,
+    tourId: null,
     onTranscriptUpdate: addTranscriptEntry,
   })
 
@@ -59,14 +61,6 @@ export function ConversationView({ tourId, onBack }: ConversationViewProps) {
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="flex items-center gap-3 p-4 border-b border-gray-100">
-        <button
-          onClick={() => { endSession(); onBack() }}
-          className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M19 12H5" /><path d="M12 19l-7-7 7-7" />
-          </svg>
-        </button>
         <div className="flex items-center gap-2 flex-1">
           <div className="w-7 h-7 bg-[var(--momos-red-light)] rounded-full flex items-center justify-center flex-shrink-0">
             <img src={momosLogo} alt="Momies" className="w-4 h-4" />
@@ -105,9 +99,26 @@ export function ConversationView({ tourId, onBack }: ConversationViewProps) {
       {/* Transcript */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4">
         {transcript.length === 0 && (
-          <div className="text-center text-sm text-[var(--momos-gray)] mt-8 space-y-2">
-            <p className="font-medium">Momies is ready!</p>
-            <p>Speak or type your question below.</p>
+          <div className="flex flex-col items-center mt-6">
+            <div className="w-16 h-16 bg-[var(--momos-red-light)] rounded-full flex items-center justify-center mb-3 shadow-sm">
+              <img src={momosLogo} alt="Momies" className="w-8 h-8" />
+            </div>
+            <p className="text-sm font-semibold text-[var(--momos-dark)]">Hi, I'm Momies!</p>
+            <p className="text-xs text-[var(--momos-gray)] text-center mt-1 mb-5 px-4">
+              Your Momos Platform Guide. Ask me anything, or try one of these:
+            </p>
+            <div className="w-full space-y-2">
+              {SAMPLE_PROMPTS.map((prompt) => (
+                <button
+                  key={prompt}
+                  onClick={() => sendMessage(prompt)}
+                  disabled={isLoading || status === 'speaking'}
+                  className="w-full text-left px-3 py-2.5 text-sm text-[var(--momos-dark)] bg-white border border-gray-200 rounded-xl hover:border-[var(--momos-red)] hover:bg-[var(--momos-red-light)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         <TranscriptView entries={transcript} />

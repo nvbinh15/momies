@@ -512,11 +512,9 @@ p, li {
       <div class="pill"><span class="pill-icon">🗺️</span> Guided Tours</div>
       <div class="pill"><span class="pill-icon">🎙️</span> Voice Assistant</div>
       <div class="pill"><span class="pill-icon">💬</span> Text Chat</div>
-      <div class="pill"><span class="pill-icon">🎮</span> Easter Eggs</div>
     </div>
   </div>
   <div class="build" style="margin-top:32px">
-    <p style="font-size:28px;font-weight:600;color:var(--navy)">Let us show you...</p>
     <p class="gray" style="margin-top:4px">[ Live Demo ]</p>
   </div>
 </section>
@@ -569,8 +567,13 @@ p, li {
   </div>
 </section>
 
-<!-- ══════════ SLIDE 13: Thank You ══════════ -->
+<!-- ══════════ SLIDE 13: One More Thing ══════════ -->
 <section class="slide" id="s13">
+  <h1 style="font-size:96px;font-weight:700">One more thing<span class="red">.</span></h1>
+</section>
+
+<!-- ══════════ SLIDE 14: Thank You ══════════ -->
+<section class="slide" id="s14">
   <div class="momos-logo big-logo" style="margin-bottom:20px">
     <svg width="120" height="120" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M10.2665 4.58253C14.7529 4.5843 18.3899 8.29508 18.3917 12.8725C18.3917 13.6791 18.279 14.307 18.0605 14.7403C17.908 15.0481 17.6618 15.2975 17.3585 15.4478C16.4258 15.9448 14.7581 16.0138 13.0748 16.0138C12.6484 16.0138 12.2081 16.0138 11.7521 16.005C11.2962 15.9961 10.7744 15.9943 10.2665 15.9943C9.75856 15.9943 9.26103 15.9943 8.7791 16.005C8.29718 16.0156 7.88286 16.0138 7.4564 16.0138C5.78179 16.0138 4.10544 15.9448 3.17279 15.4478C2.87289 15.2957 2.62846 15.0463 2.47937 14.7403C2.26094 14.307 2.15 13.6791 2.15 12.8708C2.14826 8.29331 5.78526 4.58253 10.2717 4.58076C10.2734 4.58076 10.2734 4.58076 10.2752 4.58076L10.2665 4.58253ZM10.2752 2.667C4.75206 2.66169 0.270826 7.22677 0.265625 12.8619C0.265625 12.8655 0.265625 12.869 0.265625 12.8725C0.265625 17.5119 3.30108 17.9223 7.4564 17.9223C8.34745 17.9223 9.2905 17.9028 10.2665 17.9028C11.2425 17.9028 12.1838 17.9223 13.0748 17.9223C17.2354 17.9223 20.2656 17.5119 20.2656 12.8725C20.2656 7.23739 15.7896 2.67053 10.2665 2.66877L10.2752 2.667Z" fill="#D84339"/>
@@ -758,7 +761,7 @@ p, li {
       const hiringY = pad.top + cH - (t * 0.92 * cH);
       hiringPts.push({ x, y: hiringY });
       // Momies: very gentle slope (logarithmic feel)
-      const momiesY = pad.top + cH - (0.05 + Math.log(1 + t * 4) * 0.06) * cH;
+      const momiesY = pad.top + cH - (Math.log(1 + t * 4) * 0.06) * cH;
       momiesPts.push({ x, y: momiesY });
     }
 

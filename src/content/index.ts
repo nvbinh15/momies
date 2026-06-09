@@ -37,7 +37,6 @@ document.addEventListener('mousemove', (e) => {
   updateFollowTarget(e.clientX + 14, e.clientY - 28)
 })
 
-// Space on analytics pages → Flappy Momos
 document.addEventListener(
   'keydown',
   (e) => {
@@ -46,11 +45,17 @@ document.addEventListener(
     const isVoiceShortcut = isMac
       ? e.metaKey && e.shiftKey && e.code === 'KeyU'
       : e.altKey && e.code === 'KeyM'
+    const isTextShortcut = isMac
+      ? e.metaKey && e.shiftKey && e.code === 'KeyK'
+      : e.altKey && e.code === 'KeyK'
 
-    if (!isVoiceShortcut) return
-
-    e.preventDefault()
-    openInlineChat(lastMouseX, lastMouseY, 'voice')
+    if (isVoiceShortcut) {
+      e.preventDefault()
+      openInlineChat(lastMouseX, lastMouseY, 'voice')
+    } else if (isTextShortcut) {
+      e.preventDefault()
+      openInlineChat(lastMouseX, lastMouseY, 'text')
+    }
   },
   true
 )

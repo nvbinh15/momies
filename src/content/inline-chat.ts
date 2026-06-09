@@ -91,6 +91,7 @@ async function sendTextMessage(input: HTMLInputElement, tooltipX: number, toolti
   input.value = ''
   input.disabled = true
   input.placeholder = 'Thinking…'
+  spotlightEl?.classList.add('thinking')
 
   history.push({ role: 'user', content: text })
 
@@ -133,7 +134,9 @@ async function sendTextMessage(input: HTMLInputElement, tooltipX: number, toolti
             const data = JSON.parse(line.slice(6)) as Record<string, unknown>
             if (currentEvent === 'text') {
               accText += data.chunk as string
-              updateResponseTooltipText(accText)
+              // Don't update the tooltip yet — the server often streams the final
+              // summary before the client has played the tool animations. We show
+              // accText after the tool loop below.
             } else if (currentEvent === 'tool_call') {
               pendingTools.push({ name: data.name as string, args: data.args as Record<string, unknown> })
             } else if (currentEvent === 'done' && accText) {
@@ -154,6 +157,13 @@ async function sendTextMessage(input: HTMLInputElement, tooltipX: number, toolti
         await sleep(900)
       }
     }
+
+    // Now that the demonstration is complete, reveal the final summary text.
+    if (accText) {
+      updateResponseTooltipText(accText)
+    } else {
+      hideResponseTooltip()
+    }
   } catch (err) {
     if ((err as Error).name !== 'AbortError') {
       updateResponseTooltipText(accText || "Couldn't reach the server. Is it running?")
@@ -163,6 +173,7 @@ async function sendTextMessage(input: HTMLInputElement, tooltipX: number, toolti
     if (input && spotlightEl) {
       input.disabled = false
       input.placeholder = 'Ask anything about this page…'
+      spotlightEl.classList.remove('thinking')
       input.focus()
     }
   }

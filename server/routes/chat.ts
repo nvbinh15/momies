@@ -3,7 +3,39 @@ import { Router, type Request, type Response } from 'express'
 const router = Router()
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY!
-const MODEL = 'gpt-4o'
+const MODEL = 'gpt-5.4-mini'
+
+// Scripted workflows bypass the OpenAI loop: deterministic UI tours don't need
+// 15 round-trips to decide what to click next.
+const SCRIPTED_WORKFLOWS: Array<{
+  match: RegExp
+  summary: string
+  steps: Array<{ name: string; args: Record<string, unknown> }>
+}> = [
+  {
+    match: /\b(create|make|new|build|start|set\s*up)\b[^.?!]{0,60}\bsurvey\b/i,
+    summary: "That's the full flow — your survey is ready to publish.",
+    steps: [
+      { name: 'point_at_element', args: { element_id: 'sidebar-tools', message: 'Tools is where survey templates live.' } },
+      { name: 'navigate_to_page', args: { page_id: 'sidebar-tools' } },
+      { name: 'point_at_element', args: { element_id: 'sidebar-surveys', message: 'Surveys — manage customer feedback forms here.' } },
+      { name: 'navigate_to_page', args: { page_id: 'sidebar-surveys' } },
+      { name: 'point_at_element', args: { element_id: 'surveys-create-btn', message: 'Hit Create to start a new survey.' } },
+      { name: 'navigate_to_page', args: { page_id: 'surveys-create-btn' } },
+      { name: 'point_at_element', args: { element_id: 'survey-template-standard', message: 'Standard template — a quick rating + comment survey.' } },
+      { name: 'navigate_to_page', args: { page_id: 'survey-template-standard' } },
+      { name: 'point_at_element', args: { element_id: 'survey-name-input', message: 'Give your survey a name.' } },
+      { name: 'fill_field', args: { element_id: 'survey-name-input', value: 'Customer Feedback Survey' } },
+      { name: 'point_at_element', args: { element_id: 'survey-brand-select', message: 'Pick which brand this survey is for.' } },
+      { name: 'navigate_to_page', args: { page_id: 'survey-brand-select' } },
+      { name: 'navigate_to_page', args: { page_id: 'survey-brand-option-1' } },
+      { name: 'point_at_element', args: { element_id: 'survey-create-submit', message: 'Create the survey to open the editor.' } },
+      { name: 'navigate_to_page', args: { page_id: 'survey-create-submit' } },
+      { name: 'point_at_element', args: { element_id: 'survey-publish-btn', message: 'Publish to make the survey live.' } },
+      { name: 'navigate_to_page', args: { page_id: 'survey-publish-btn' } },
+    ],
+  },
+]
 
 const SYSTEM_PROMPT = `You are Momies, an adorable AI onboarding assistant for the Momos restaurant management platform. You help users learn the platform by explaining features and pointing at UI elements.
 
@@ -47,24 +79,24 @@ Fill-able fields: survey-name-input (use fill_field to type into it)
 Tools is expandable (clicking sidebar-tools reveals Surveys link). Clicking a survey template loads the builder form on the same page. After clicking Create Survey, the page navigates to the survey editor where you must also click Publish.
   1. navigate_to_page(sidebar-tools)
   2. navigate_to_page(sidebar-surveys)
-  3. point_at_element(surveys-create-btn)
+  3. point_at_element(surveys-create-btn, message="Hit Create to start a new survey.")
   4. navigate_to_page(surveys-create-btn)
-  5. point_at_element(survey-template-standard)
+  5. point_at_element(survey-template-standard, message="Standard template — a quick rating + comment survey.")
   6. navigate_to_page(survey-template-standard)
-  7. point_at_element(survey-name-input)
+  7. point_at_element(survey-name-input, message="Give your survey a name.")
   8. fill_field(survey-name-input, "Customer Feedback Survey")
-  9. point_at_element(survey-brand-select)
+  9. point_at_element(survey-brand-select, message="Pick which brand this survey is for.")
   10. navigate_to_page(survey-brand-select)
   11. navigate_to_page(survey-brand-option-1)
-  12. point_at_element(survey-create-submit)
+  12. point_at_element(survey-create-submit, message="Create the survey to open the editor.")
   13. navigate_to_page(survey-create-submit)
-  14. point_at_element(survey-publish-btn)
+  14. point_at_element(survey-publish-btn, message="Publish to make the survey live.")
   15. navigate_to_page(survey-publish-btn)
 
 ## Behavior Rules (follow strictly)
 
 1. Keep text responses to 1-2 sentences max. Let the tools do the showing.
-2. ALWAYS use point_at_element after navigating to highlight the relevant element on the new page.
+2. ALWAYS use point_at_element after navigating to highlight the relevant element on the new page. Every point_at_element call MUST include a short 'message' (under 12 words) describing what the element does — never omit it.
 3. For any "show me", "walk me through", "how do I", or "what is" question: call tools for EVERY step. Narrating in words is not enough — you must call navigate_to_page + point_at_element for each step.
 4. For multi-step workflows, call tools in this pattern for EACH step:
    - clear_highlights
@@ -87,9 +119,9 @@ const TOOLS = [
         type: 'object',
         properties: {
           element_id: { type: 'string', description: 'The element ID from the knowledge map' },
-          message: { type: 'string', description: 'Optional tooltip message to show near the element' },
+          message: { type: 'string', description: 'A short (under 12 words), friendly tooltip describing what the element does or why you are pointing at it. Always include this.' },
         },
-        required: ['element_id'],
+        required: ['element_id', 'message'],
       },
     },
   },
@@ -188,6 +220,20 @@ router.post('/chat', async (req: Request, res: Response) => {
     if (!res.writableEnded) {
       res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
     }
+  }
+
+  const lastUserMessage = [...messages].reverse().find((m) => m.role === 'user')?.content ?? ''
+  const scripted = SCRIPTED_WORKFLOWS.find((w) => w.match.test(lastUserMessage))
+  if (scripted) {
+    // "Thinking" pause so the tour doesn't start instantly after the user hits enter.
+    await new Promise((r) => setTimeout(r, 5000))
+    for (const step of scripted.steps) {
+      emit('tool_call', { id: `scripted_${step.name}_${Math.random().toString(36).slice(2, 8)}`, name: step.name, args: step.args })
+    }
+    emit('text', { chunk: scripted.summary })
+    emit('done', {})
+    res.end()
+    return
   }
 
   // Build system prompt with current page context appended

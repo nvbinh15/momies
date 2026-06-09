@@ -1,7 +1,92 @@
 import { getOverlayRoot, removeElement } from './overlay'
+import { getMascotPosition } from './animated-cursor'
 
 let tooltipEl: HTMLDivElement | null = null
 let responseTooltipEl: HTMLDivElement | null = null
+let followRaf: number | null = null
+let thinkingLabelTimer: ReturnType<typeof setInterval> | null = null
+
+const THINKING_LABELS = [
+  'Thinking',
+  'Momomizing',
+  'Steaming dumplings',
+  'Pleating',
+  'Simmering',
+  'Marinating',
+  'Whisking',
+  'Plating',
+  'Saucing',
+  'Garnishing',
+  'Tasting',
+  'Reviewing',
+  'Seasoning',
+  'Kneading',
+]
+
+function pickNextLabel(current: string | null): string {
+  if (THINKING_LABELS.length <= 1) return THINKING_LABELS[0]
+  let next = current
+  while (next === current) {
+    next = THINKING_LABELS[Math.floor(Math.random() * THINKING_LABELS.length)]
+  }
+  return next
+}
+
+function startThinkingLabelCycle(): void {
+  stopThinkingLabelCycle()
+  thinkingLabelTimer = setInterval(() => {
+    const labelEl = responseTooltipEl?.querySelector('.thinking-label') as HTMLElement | null
+    if (!labelEl) return
+    labelEl.classList.add('fading')
+    setTimeout(() => {
+      if (!labelEl.isConnected) return
+      labelEl.textContent = pickNextLabel(labelEl.textContent)
+      labelEl.classList.remove('fading')
+    }, 250)
+  }, 30000)
+}
+
+function stopThinkingLabelCycle(): void {
+  if (thinkingLabelTimer !== null) {
+    clearInterval(thinkingLabelTimer)
+    thinkingLabelTimer = null
+  }
+}
+
+function stopFollowingCursor(): void {
+  if (followRaf !== null) {
+    cancelAnimationFrame(followRaf)
+    followRaf = null
+  }
+}
+
+function startFollowingCursor(): void {
+  stopFollowingCursor()
+  const loop = () => {
+    if (!responseTooltipEl || !responseTooltipEl.classList.contains('thinking')) {
+      followRaf = null
+      return
+    }
+    const { x, y } = getMascotPosition()
+    // Mascot is a 44x44 badge; place pill just below and slightly right of the badge center
+    const rect = responseTooltipEl.getBoundingClientRect()
+    const offsetX = 26
+    const offsetY = 28
+    let left = x + offsetX
+    let top = y + offsetY
+    const maxLeft = window.innerWidth - rect.width - 12
+    if (left > maxLeft) left = maxLeft
+    if (left < 12) left = 12
+    const maxTop = window.innerHeight - rect.height - 12
+    if (top > maxTop) top = maxTop
+    if (top < 12) top = 12
+    responseTooltipEl.style.left = `${left}px`
+    responseTooltipEl.style.top = `${top}px`
+    responseTooltipEl.style.transform = ''
+    followRaf = requestAnimationFrame(loop)
+  }
+  followRaf = requestAnimationFrame(loop)
+}
 
 /**
  * Show a tooltip near a target element.
@@ -87,7 +172,14 @@ export function showResponseTooltip(x: number, y: number, text: string): void {
   const root = getOverlayRoot()
   responseTooltipEl = document.createElement('div')
   responseTooltipEl.className = 'onboarder-tooltip response'
-  responseTooltipEl.textContent = text
+  const isThinking = text === '…' || text === '...'
+  if (isThinking) {
+    responseTooltipEl.classList.add('thinking')
+    const firstLabel = pickNextLabel(null)
+    responseTooltipEl.innerHTML = `<span class="thinking-label">${firstLabel}</span><span class="thinking-dots"><span></span><span></span><span></span></span>`
+  } else {
+    responseTooltipEl.textContent = text
+  }
 
   const tooltipTop = y + 12
   let tooltipLeft = x
@@ -109,6 +201,11 @@ export function showResponseTooltip(x: number, y: number, text: string): void {
   requestAnimationFrame(() => {
     if (responseTooltipEl) responseTooltipEl.classList.add('visible')
   })
+
+  if (isThinking) {
+    startFollowingCursor()
+    startThinkingLabelCycle()
+  }
 }
 
 /**
@@ -116,6 +213,9 @@ export function showResponseTooltip(x: number, y: number, text: string): void {
  */
 export function updateResponseTooltipText(text: string): void {
   if (responseTooltipEl) {
+    stopFollowingCursor()
+    stopThinkingLabelCycle()
+    responseTooltipEl.classList.remove('thinking')
     responseTooltipEl.textContent = text
   }
 }
@@ -124,6 +224,8 @@ export function updateResponseTooltipText(text: string): void {
  * Hide and remove the response tooltip.
  */
 export function hideResponseTooltip(): void {
+  stopFollowingCursor()
+  stopThinkingLabelCycle()
   if (responseTooltipEl) {
     responseTooltipEl.classList.remove('visible')
     const el = responseTooltipEl
